@@ -184,3 +184,18 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - If C2 ever goes to a live review, the live size should be the one paper-tested ($250), or a
   new paper period is needed at the new size.
 
+
+## D-017 (2026-12-12) C2 vs holding the S&P 500: analysis only, nothing changed
+- **Question (member):** can C2 beat the S&P 500? Measured with `scripts/vs_spy.py` on the
+  same backtest ledgers. No parameter was searched; the only choices (idle cash in SPY,
+  yearly reset to $20,000, 1 bp per SPY dollar traded) were fixed before running it.
+- **Result:** C2 alone at $250 returns 7.0%/yr out of sample against SPY's 12.8%, because half
+  the book sits in cash. With the idle half in SPY the book returns 14.2%/yr, but the gap
+  over SPY has a Newey-West t of 0.38 (0.97 over 2016-2026). That is not distinguishable from
+  zero, and survivorship bias inflates the long micro-cap half.
+- **Not done:** tuning C2's signal to beat SPY. 2021-2026 has already been seen, so any
+  variant chosen now would be fitted to it. A new variant has to be written down first and
+  judged on data that arrives after that (the paper run).
+- **Founder question, open:** may a strategy hold SPY (or T-bills) with the part of its
+  allocation it does not use? Under the 50/50 split that pays out beta the firm can hold
+  itself, so the paper config is unchanged (C2 alone, $250 a name).

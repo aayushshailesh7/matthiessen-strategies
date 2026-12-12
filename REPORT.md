@@ -129,6 +129,32 @@ trade and named all three reasons (stale prices, 0% coverage, old signals). File
 `reports/paper-dryrun/`. This is not a paper result: Yahoo data may not be used for paper
 trading (framework docs/DATA.md).
 
+### C2 against simply holding the S&P 500 (`scripts/vs_spy.py`)
+
+Asked after the fact: does C2 beat holding SPY? Nothing was re-fitted. The ledgers are the
+same backtests (rerun with `--ledger`; results match the committed reports exactly). Each
+book is reset to $20,000 every 1 January, as with yearly payouts. "Core" is C2 with every
+dollar it is not using held in SPY: no leverage, and SPY trades cost 1 bp.
+
+| $20,000 book, 2021-2026 (out of sample) | CAGR | Vol | Max DD | vs SPY, Newey-West t |
+|---|---|---|---|---|
+| SPY | 12.8% | 16.9% | 24.5% | |
+| C2 at $250, idle cash earns nothing | 7.0% | 10.3% | 14.3% | |
+| **C2 at $250 + idle cash in SPY (core)** | **14.2%** | 16.8% | 21.4% | **0.38** |
+| C2 at $500 (about fully invested) | 12.7% | 20.5% | 28.7% | |
+| C2 at $500 + idle cash in SPY | 14.7% | 21.2% | 28.7% | 0.37 |
+
+Over 2016-2026: SPY 14.0%/yr, $250 core 16.4%/yr (t 0.97, max drawdown 38.2% vs 33.7%). The
+$250 core beat SPY in 6 of 11 calendar years. Files: `reports/backtest/vs-spy-c2-{250,500}.json`.
+
+Read it this way: with the idle half in SPY, the book's return is SPY's plus whatever C2's
+positions earn above SPY. In this backtest that is about +1.4 points a year out of sample,
+a t of 0.38, so it cannot be told apart from luck. Survivorship bias (below) also flatters
+the C2 half. It is not evidence that C2 beats the S&P. And SPY's share of the return is not
+an edge: under a 50/50 profit split the firm would be paying for beta it can hold for free.
+Whether a strategy may hold an index for its idle cash is a founder decision. Paper still
+trades C2 alone.
+
 
 ## How the numbers were made
 
