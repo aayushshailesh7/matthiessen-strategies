@@ -216,7 +216,7 @@ Run in a Linux research container (not a Mac), from an empty `/opt/mtc-strategie
 |---|---|
 | 1. xcode-select, brew | not testable on Linux; Python 3.12 was already installed |
 | 2. SSH deploy key | not testable here (needs repo settings); cloned over HTTPS instead |
-| 3. clone, `make setup`, `make test` | passed: venv with Python 3.12, framework pinned at 42ecab8 installed from GitHub, 35 tests OK |
+| 3. clone, `make setup`, `make test` | passed: venv with Python 3.12, framework pinned at 42ecab8 installed from GitHub, all tests OK |
 | 4. `.env`, `make alpaca-check` | `.env` created mode 600 and ignored by git; check **failed: HTTP 401** (the Alpaca key pair is rejected; DECISIONS.md D-013) |
 | 6. `make paper` | ran 28 minutes; bars step failed on the 401, SEC step succeeded for all 5,625 names, signal rebuild skipped, paper pass **refused to trade** (`STALE`) and alerted; exit non-zero |
 | 6. `make status` | reported the failed pass, the missing data and the stale strategy; exit non-zero |
@@ -224,6 +224,8 @@ Run in a Linux research container (not a Mac), from an empty `/opt/mtc-strategie
 | runner loop | `scripts/run.sh` started, `make status` showed it running, SIGTERM stopped it cleanly in 1 s, exit 0 |
 | 9. `make kill` / `make unkill` | pass reported `KILLED` and did nothing; resumed after `unkill` |
 | offline pass with data present | `WAITING` (paper starts 14 December), as designed |
+
+The final commit was also cloned fresh: `make setup` and `make test` passed (37 tests).
 
 Still to verify on the mini: `brew`, the deploy key, `sudo make install-launchd`, a reboot, and a
 full `make paper` once an Alpaca key pair works and the feed question (step 5) is settled.
