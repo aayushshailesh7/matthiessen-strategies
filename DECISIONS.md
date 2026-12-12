@@ -145,3 +145,18 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   volume comparison. Done instead: the volume answer from Alpaca's documentation (D-008), the
   paper runner tested end to end on research data (REPORT.md, "Paper dry run"), and
   `make alpaca-check`, which does both checks the moment a working pair is in `.env`.
+
+## D-014 (2026-12-12) The paper drawdown stop is too tight for C2 at full size: open decision
+- PAPER.md stop rule 1 is the smaller of 1.5x the backtest's out-of-sample drawdown ($9,161) and
+  10% of the allocation ($2,000), so $2,000. The C2 dry run on research data (2 November to
+  11 December 2026) fell $2,427 in 30 sessions and would have triggered it. That is not bad luck:
+  the backtest's own daily P&L sd is $265 and its out-of-sample drawdown $6,107, so a $2,000 stop
+  is likely to be hit inside 60 sessions even if C2 behaves exactly as backtested.
+- **The rule is kept as written** (it was set before any paper day, and loosening it after seeing
+  a drawdown is the mistake it exists to prevent). Before the first paper session, the member
+  and a founder should choose one, in writing:
+  (a) keep $2,000 and halve C2's size ($250 a name, 40 names, about $10,000 gross), or
+  (b) keep the size and set the paper stop at 1.5x the backtest drawdown ($9,161), accepting a
+  drawdown of up to 46% of the allocation in paper, or
+  (c) do not paper-trade C2 at all, since it failed the pre-registered bar (D-011).
+  The recommendation is (a): it keeps the firm's loss tolerance and still measures costs.

@@ -10,6 +10,7 @@ Status: **OK**
 | max drawdown ($) | 2427.19 | 6107.14 |
 | fills per day | 1.33 | 1.17 |
 | tracking z (paper mean vs backtest) | -1.41 | within +/-2 |
+| drawdown stop (PAPER.md rule 1) | 2427.19 of 2000.00 | |
 
 ## Positions
 
@@ -64,4 +65,4 @@ Status: **OK**
 
 ## Flags
 
-- none
+- STOP RULE: drawdown $2,427 is beyond $2,000 (PAPER.md rule 1): end the paper run

@@ -122,7 +122,9 @@ Alpaca rejected the keys (HTTP 401), so there was no live-data paper run. To tes
 end to end, C2 was replayed through the paper runner (`mtcx.paper`, engine `paper` mode) on the
 research data from 2 November to 11 December 2026: 30 sessions,
 40 names held, -$1,735 (drawdown $2,427), 1.33 fills a day vs 1.17 in the backtest, tracking
-z -1.41 (inside +/-2). A second run dated Monday 14 December, with no new data, refused to
+z -1.41 (inside +/-2). The drawdown is past PAPER.md's $2,000 stop: at full size C2 is too
+volatile for that stop (DECISIONS.md D-014 sets out the choice). A second run dated Monday
+14 December, with no new data, refused to
 trade and named all three reasons (stale prices, 0% coverage, old signals). Files:
 `reports/paper-dryrun/`. This is not a paper result: Yahoo data may not be used for paper
 trading (framework docs/DATA.md).
