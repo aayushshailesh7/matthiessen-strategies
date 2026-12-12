@@ -1,0 +1,40 @@
+# Research configuration for the four candidates (backtest stage only). Parameters are the ones
+# fixed in research/SUMMARY.md before testing. Run with mtcx.backtest (FrictionBroker).
+# Not the firm's allocations.toml: promotion still happens there, by founder review.
+
+[firm]
+firm_daily_loss_limit = 6000.0   # above every strategy limit (see config.sanity_warnings)
+fee_bps = 0.5                    # SEC/FINRA sell-side fees and rounding; Alpaca has no commission
+fee_per_share = 0.0
+slippage_bps = 30.0              # unused by FrictionBroker for market orders (it uses tiers)
+execution = "realistic"
+participation = 0.10             # at most 10% of the fill bar's volume ...
+impact_coef = 0.8                # ... and FrictionBroker also caps at 2% of trailing ADV
+
+[strategy.c1-below-cash]
+path = "mtcx.strategies.below_cash:BelowCash"
+owner = "member"
+stage = "backtest"
+params = { kind = "below_cash", max_ratio = 1.0, dollars_per_name = 1000, max_names = 20 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+
+[strategy.c2-micro-pead]
+path = "strategies.pead:PEAD"
+owner = "member"
+stage = "backtest"
+params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 500, max_names = 40, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+
+[strategy.c3-dilution-short]
+path = "mtcx.strategies.event_hold:EventHold"
+owner = "member"
+stage = "backtest"
+params = { kind = "offering", side = -1, dollars_per_name = 500, hold_days = 20, max_names = 20 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 15000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+
+[strategy.c4-micro-overreaction]
+path = "mtcx.strategies.event_hold:EventHold"
+owner = "member"
+stage = "backtest"
+params = { kind = "crash", side = 1, dollars_per_name = 500, hold_days = 5, max_names = 20 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 15000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
