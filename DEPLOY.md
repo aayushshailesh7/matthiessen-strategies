@@ -206,3 +206,24 @@ path, with `MTC_ALLOW_LIVE=1` on the prod box. Before that review:
 - SEC HTTP 403: `MTC_SEC_USER_AGENT` is missing or has no e-mail address.
 - `STALE ... signals built ... before session`: the refresh failed; read `logs/mtcx.log`.
 - `holiday table ends in ...`: add next year's NYSE holidays to `mtcx/calendar.py`.
+
+## Appendix: from-scratch test of this guide (12 December 2026)
+
+Run in a Linux research container (not a Mac), from an empty `/opt/mtc-strategies`, commit
+`2b17343` of branch `claude/strategies-v1`. Results, step by step:
+
+| Step | Result |
+|---|---|
+| 1. xcode-select, brew | not testable on Linux; Python 3.12 was already installed |
+| 2. SSH deploy key | not testable here (needs repo settings); cloned over HTTPS instead |
+| 3. clone, `make setup`, `make test` | passed: venv with Python 3.12, framework pinned at 42ecab8 installed from GitHub, 35 tests OK |
+| 4. `.env`, `make alpaca-check` | `.env` created mode 600 and ignored by git; check **failed: HTTP 401** (the Alpaca key pair is rejected; DECISIONS.md D-013) |
+| 6. `make paper` | ran 28 minutes; bars step failed on the 401, SEC step succeeded for all 5,625 names, signal rebuild skipped, paper pass **refused to trade** (`STALE`) and alerted; exit non-zero |
+| 6. `make status` | reported the failed pass, the missing data and the stale strategy; exit non-zero |
+| 7. `make launchd` | plist rendered and parsed (Label, UserName, RunAtLoad, KeepAlive, ExitTimeOut correct); `launchctl` not testable on Linux |
+| runner loop | `scripts/run.sh` started, `make status` showed it running, SIGTERM stopped it cleanly in 1 s, exit 0 |
+| 9. `make kill` / `make unkill` | pass reported `KILLED` and did nothing; resumed after `unkill` |
+| offline pass with data present | `WAITING` (paper starts 14 December), as designed |
+
+Still to verify on the mini: `brew`, the deploy key, `sudo make install-launchd`, a reboot, and a
+full `make paper` once an Alpaca key pair works and the feed question (step 5) is settled.

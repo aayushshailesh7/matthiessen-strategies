@@ -160,3 +160,8 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   drawdown of up to 46% of the allocation in paper, or
   (c) do not paper-trade C2 at all, since it failed the pre-registered bar (D-011).
   The recommendation is (a): it keeps the firm's loss tolerance and still measures costs.
+
+## D-015 (2026-12-12) From-scratch deployment test
+- Followed DEPLOY.md from an empty directory in this container (Linux). Everything that can run
+  off a Mac passed; the only failure is Alpaca's 401, and the runner handled it as designed (no
+  trading, `STALE`, alert, unhealthy status). Record and untestable steps: DEPLOY.md appendix.
