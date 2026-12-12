@@ -94,7 +94,7 @@ def run_step(name: str, cmd: list[str], env: dict | None = None) -> int:
         return -1
     log.info("step %s: %s", name, " ".join(cmd))
     t0 = time.time()
-    _child = subprocess.Popen(cmd, cwd=HOME, env={**os.environ, **(env or {})},
+    _child = subprocess.Popen(cmd, cwd=HOME, env={**os.environ, "PYTHONUNBUFFERED": "1", **(env or {})},
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
         for line in _child.stdout:
