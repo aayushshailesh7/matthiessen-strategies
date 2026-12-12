@@ -60,7 +60,12 @@ data before the model's training cutoff therefore leaks the future.
 
 ## What we built
 
-Phase 3 includes an offline press-release classifier pipeline (`mtcx/llm_events.py`) that follows
-these rules and runs against the cluster's endpoint. The research container could not reach the
-cluster, so the backtests in REPORT.md use only rule-based EDGAR form types (424B4/424B5) and XBRL
-numbers. No LLM output enters any reported result.
+Phase 3 includes an offline press-release classifier (`mtcx/llm_events.py`) that follows these
+rules: names, tickers and product codes masked; signals stamped at the document's public time
+plus a latency, documents newer than the decision time refused; a frozen, hashed prompt; model,
+prompt version and a contamination flag stored with every signal. It uses the firm's
+`mtc.llm.Client`, so it runs against the cluster's LiteLLM router. It is tested with a fake
+transport only: this container cannot reach the cluster, and no press-release archive with
+reliable public timestamps was available for free. The backtests in REPORT.md use only
+rule-based EDGAR form types (424B4/424B5) and XBRL numbers. No LLM output enters any reported
+result.
