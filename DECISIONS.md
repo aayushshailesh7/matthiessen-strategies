@@ -165,3 +165,22 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - Followed DEPLOY.md from an empty directory in this container (Linux). Everything that can run
   off a Mac passed; the only failure is Alpaca's 401, and the runner handled it as designed (no
   trading, `STALE`, alert, unhealthy status). Record and untestable steps: DEPLOY.md appendix.
+
+## D-016 (2026-12-12) C2 paper size: $250 a name (member's decision, settles D-014)
+- **Decision:** C2 paper-trades at $250 a name (40 names, about $10,000 gross), and the $2,000
+  paper stop stays as written.
+- **Evidence:** in every 60-session window of C2's backtest, at $500 a name the drawdown passed
+  $2,000 in 28.7% of windows (2016-2026) and 38.5% (2021-2026); at $250, 5.0% in both. The
+  paper test would often have stopped on ordinary swings that say nothing about the strategy.
+- **What it gives up:** dollar P&L halves; slightly smaller orders mean slightly less impact, so
+  measured costs will be a little better than at $500. Spread costs depend on each stock's
+  liquidity tier, not order size, so cost per dollar traded is comparable.
+- **Baseline:** the paper report compares against a backtest of the same strategy at $250
+  (`reports/backtest/c2-micro-pead-250.json`, same data and code). This is a sizing baseline,
+  not a new trial: no parameter that selects trades changed.
+  Result at $250: +$20,305 over 2016-2026 (half of $500's $40,052), out-of-sample excess vs IWC
+  +$3,888 with Sharpe 0.37, deflated Sharpe 0.68 (still under the pre-registered bar),
+  out-of-sample drawdown $2,944, the same 68 bps of half spread per dollar traded.
+- If C2 ever goes to a live review, the live size should be the one paper-tested ($250), or a
+  new paper period is needed at the new size.
+

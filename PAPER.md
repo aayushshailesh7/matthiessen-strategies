@@ -7,7 +7,9 @@ DEPLOY.md ("Before live"). Nothing in this repo can trade real money.
 
 ## What is being paper traded
 
-**C2 micro-cap PEAD** only (`config/paper-runs.toml`, first session 14 December 2026). C2 failed
+**C2 micro-cap PEAD** only, at **$250 a name** (40 names, about $10,000 gross; D-016), first
+session 14 December 2026 (`config/paper-runs.toml`). The backtest it is compared with is the same
+strategy at the same size (`reports/backtest/c2-micro-pead-250.json`). C2 failed
 the pre-registered backtest bar narrowly (REPORT.md), so this paper run gathers evidence on
 costs and fills; passing these criteria is necessary but not sufficient for a live review
 (DECISIONS.md D-011).

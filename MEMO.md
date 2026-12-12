@@ -1,6 +1,6 @@
 # Memo: small-cap event strategies for a $20,000 member allocation
 
-To: Matthiessen founders. From: member strategies repo (branch `claude/strategies-v1`).
+To: Matthiessen founders. From: member strategies repo (`main`).
 Status: research and paper setup only. Nothing here is live or proposed for live yet.
 
 ## Thesis
@@ -47,9 +47,9 @@ index), spread over 673 names. But most of that is micro-cap market exposure; it
 is 5.5%/yr out of sample with a t-stat of 0.9, and it was negative in 2025 and 2026. It goes to
 paper to measure execution costs, not because it earned promotion (DECISIONS.md D-011).
 
-**One decision is needed before paper starts (D-014):** at $500 a name C2 routinely draws down
-more than the $2,000 paper stop (its backtest drawdown is $6,107; a six-week dry run fell $2,427).
-Recommended: halve the size to $250 a name and keep the stop.
+**Paper size: $250 a name (D-016).** At $500 a name C2 would hit the $2,000 paper stop in 29-39%
+of 60-session stretches of its own backtest, so the test would often end on ordinary swings. At
+$250 that falls to about 5%, and costs per dollar measure the same.
 
 **Capacity:** C2's median order is 0.13% of a stock's daily volume; the book could grow to about
 $100,000 before the 90th-percentile order reaches 2% of volume. That is the capacity thesis

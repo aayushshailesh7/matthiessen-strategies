@@ -6,5 +6,5 @@ capital = 20000
 
 [run.c2-micro-pead]
 signal_symbols = "sue_band"                        # feed: every symbol that has had a C2 event
-baseline = "reports/backtest/c2-micro-pead.json"   # compared against in latest.md
+baseline = "reports/backtest/c2-micro-pead-250.json"   # same strategy at the paper size ($250 a name)
 start = "2026-12-14"                               # first paper session

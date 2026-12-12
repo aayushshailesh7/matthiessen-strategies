@@ -12,11 +12,12 @@ execution = "realistic"
 participation = 0.10
 impact_coef = 0.8
 
-# C2, unchanged from config/research.toml. Status: failed the pre-registered bar on the
+# C2 as in config/research.toml except the size: $250 a name instead of $500 (D-016), so the
+# $2,000 paper stop is not hit by ordinary swings. Status: failed the pre-registered bar on the
 # excess-return basis (REPORT.md); paper run is for evidence on costs and fills only (D-011).
 [strategy.c2-micro-pead]
 path = "strategies.pead:PEAD"
 owner = "member"
 stage = "paper"
-params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 500, max_names = 40, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5 }
+params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 250, max_names = 40, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5 }
 limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }

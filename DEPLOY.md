@@ -62,7 +62,7 @@ sudo mkdir -p /opt/mtc-strategies && sudo chown "$(id -un)" /opt/mtc-strategies
 ```
 
 ```bash
-git clone --branch claude/strategies-v1 git@github-mtcx:aayushshailesh7/matthiessen-strategies.git /opt/mtc-strategies
+git clone git@github-mtcx:aayushshailesh7/matthiessen-strategies.git /opt/mtc-strategies
 ```
 
 ```bash
@@ -99,9 +99,9 @@ the plan is the member's and founders' decision.
 
 ## 6. First run (downloads the data, then one paper pass)
 
-Before the first paper session (14 December 2026 in `config/paper-runs.toml`), settle
-DECISIONS.md D-014 (C2's size versus the paper drawdown stop). If you choose to halve the size,
-change `dollars_per_name = 500` to `250` in `config/paper.toml`, commit, and record it.
+C2 paper-trades at $250 a name (`config/paper.toml`; DECISIONS.md D-016), so ordinary swings do
+not hit the $2,000 paper stop. Changing the size means a new backtest baseline
+(`reports/backtest/c2-micro-pead-250.json`) and a DECISIONS.md entry.
 
 ```bash
 make paper
