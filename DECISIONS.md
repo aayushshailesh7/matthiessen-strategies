@@ -22,3 +22,10 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 ## D-003 (2026-12-12) Git workflow
 - Work is pushed to branch `claude/strategies-v1`, not straight to `main`; a founder or the
   member merges it after review.
+
+## D-004 (2026-12-12) Access check: Alpaca failed, push worked
+- `git push` to this repo: **works**.
+- Alpaca `GET /v2/account` and `GET /v2/stocks/bars`: **HTTP 401**. The proxy adds the saved
+  secret key, but the key ID header (`APCA-API-KEY-ID`) is not attached, and the
+  `ALPACA_API_KEY_ID` / `MTC_SEC_USER_AGENT` environment variables are not loaded in the running
+  session (environment variables load when a session starts). Work stopped here as instructed.
