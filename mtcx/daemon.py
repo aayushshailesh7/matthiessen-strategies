@@ -11,7 +11,7 @@ is the simulated FrictionBroker, the engine runs in "paper" mode, and MTC_ALLOW_
 read. Going live is a founder decision made in the firm's own repo (DEPLOY.md, "Before live").
 
 Each daily pass:
-  1. refresh daily bars (Alpaca, `mtc alpaca-record`), SEC filings and earnings (`mtc edgar-sue`),
+  1. refresh daily bars (Alpaca, `python -m mtcx.bars`), SEC filings and earnings (`mtc edgar-sue`),
      and rebuild the signal file (`python -m mtcx.prep`);
   2. run `python -m mtcx.paper run` for every strategy listed in config/paper-runs.toml.
 A refresh step that fails does not stop step 2: the paper runner's own guard then sees stale
@@ -123,11 +123,8 @@ def refresh() -> dict:
     # and the dollar-volume filters need full-market volume, so the default feed is "sip"; the
     # free plan's "iex" volume is one exchange's share and would make them wrong (REPORT.md).
     feed = os.environ.get("MTCX_ALPACA_FEED", "sip")
-    syms = [s for s in universe.read_text().split() if s and not s.startswith("#")]
-    syms = list(dict.fromkeys(["SPY", "IWM", "IWC", "XBI"] + syms))
-    res["bars"] = run_step("bars", mtc + ["alpaca-record", "--timeframe", "1Day", "--feed", feed,
-                                          "--start", os.environ.get("MTCX_BARS_START", "2025-06-01"),
-                                          "--data", str(BARS), "--symbols", ",".join(syms)])
+    res["bars"] = run_step("bars", [py, "-m", "mtcx.bars", "--symbols-file", str(universe), "--data", str(BARS),
+                                    "--feed", feed, "--start", os.environ.get("MTCX_BARS_START", "2025-06-01")])
     if not os.environ.get("MTC_SEC_USER_AGENT"):
         log.error("MTC_SEC_USER_AGENT is not set: the SEC refuses anonymous clients; skipping EDGAR")
         res["edgar"] = -2
@@ -135,6 +132,12 @@ def refresh() -> dict:
         res["edgar"] = run_step("edgar", mtc + ["edgar-sue", "--symbols-file", str(universe),
                                                 "--cache", str(DATA / "edgar"), "--signals-db", str(DATA / "signals.db"),
                                                 "--start", "2012-01-01", "--workers", "4", "--max-rps", "8"])
+    if res["bars"] != 0 or res["edgar"] != 0:
+        # Leave the old signal file in place: the paper guard sees it is older than the session
+        # and refuses to trade, instead of trading on signals built from incomplete inputs.
+        log.error("not rebuilding signals: a refresh step failed (%s)", res)
+        res["prep"] = -3
+        return res
     res["prep"] = run_step("prep", [py, "-m", "mtcx.prep", "--prices", str(BARS),
                                     "--edgar", str(DATA / "edgar"), "--sue-db", str(DATA / "signals.db"),
                                     "--out", str(DATA / "mtcx_signals.pkl.gz")])

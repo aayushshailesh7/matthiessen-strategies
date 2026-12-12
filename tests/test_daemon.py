@@ -52,5 +52,35 @@ class NoLiveTest(unittest.TestCase):
             self.assertNotRegex(cfg.read_text(), r'stage\s*=\s*"live"')
 
 
+class BarsRefreshTest(unittest.TestCase):
+    def test_bad_ticker_is_skipped_but_spy_failure_stops(self):
+        from datetime import datetime as dt
+        from pathlib import Path as P
+
+        from mtcx import bars
+
+        class HTTPError(Exception):
+            def __init__(self, code):
+                self.code = code
+
+        def record(fail):
+            def f(syms, tf, data, start=None, feed=None):
+                if syms[0] in fail:
+                    raise HTTPError(fail[syms[0]])
+                return {syms[0]: 1}
+            return f
+
+        quiet = lambda *_: None
+        syms = [f"S{i}" for i in range(40)]
+        self.assertEqual(bars.refresh(syms, P("/tmp"), "sip", dt(2025, 1, 1), record=record({"S3": 422}),
+                                      pause=0, log=quiet), 0)
+        self.assertEqual(bars.refresh(syms, P("/tmp"), "sip", dt(2025, 1, 1),
+                                      record=record({f"S{i}": 422 for i in range(10)}), pause=0, log=quiet), 1)
+        msgs = []
+        self.assertEqual(bars.refresh(syms, P("/tmp"), "sip", dt(2025, 1, 1), record=record({"SPY": 403}),
+                                      pause=0, log=msgs.append), 1)
+        self.assertIn("feed=sip", msgs[-1])
+
+
 if __name__ == "__main__":
     unittest.main()
