@@ -64,7 +64,7 @@ class PaperTest(unittest.TestCase):
         args = ["run", "--config", str(self.root / "paper.toml"), "-s", "t-event",
                 "--prices", str(self.prices), "--signals", str(self.sigpath), "--signal-symbols", "crash",
                 "--start", "2026-12-01", "--state", str(self.state), "--reports", str(self.reports),
-                "--now", kw.get("now", self.now).isoformat()]
+                "--now", kw.get("now", self.now).isoformat(), "--capital", str(kw.get("capital", 20000))]
         return paper.main(args)
 
     def status(self):
@@ -96,6 +96,12 @@ class PaperTest(unittest.TestCase):
         from mtc.ledger import Ledger as L2
         self.assertEqual([f[1:] for f in L2(str(db)).fills("t-event")], [f[1:] for f in fills])   # order ids aside
         self.assertTrue((self.reports / "t-event" / "latest.md").exists())
+        self.assertIn("drawdown stop", (self.reports / "t-event" / "latest.md").read_text())
+
+    def test_drawdown_stop_rule_is_flagged(self):
+        # The test trade loses about $1 to spreads and fees; with a $5 allocation the 10% stop is $0.50.
+        self.assertEqual(self.run_paper(capital=5), paper.EXIT_OK)
+        self.assertIn("STOP RULE", (self.reports / "t-event" / "latest.md").read_text())
 
     def test_leftover_temp_ledger_from_a_stopped_pass_is_removed(self):
         d = self.state / "paper"

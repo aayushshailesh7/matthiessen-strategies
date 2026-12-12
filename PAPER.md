@@ -37,15 +37,16 @@ costs and fills; passing these criteria is necessary but not sufficient for a li
 3. **Unexplained divergence:** the replayed history of past sessions changes (data revision flag
    in `latest.md`) and the cause is not found within 5 sessions.
 
-## Drift from the backtest (checked in each day's `latest.md`)
+## Drift from the backtest (daily in `latest.md`, weekly by hand)
 
-| Check | Pass band |
-|---|---|
-| Mean daily P&L vs backtest OOS mean (t-stat with backtest OOS sd) | within +/-2 standard errors after 60 sessions |
-| Positions held (average) | 50% to 150% of the backtest's average over 2021+ |
-| Fills per session | 50% to 150% of the backtest's 2021+ rate |
-| New signals per week | 50% to 200% of the backtest's 2021+ rate (catches a broken data feed or filter) |
-| Spread cost per dollar traded | at most the backtest's figure x 1.25 |
+| Check | Pass band | How it is checked |
+|---|---|---|
+| Mean daily P&L vs backtest OOS mean (t-stat with backtest OOS sd) | within +/-2 standard errors after 60 sessions | automatic: `latest.md` "tracking z", flagged outside +/-2 |
+| Drawdown (stop rule 1) | under the smaller of 1.5x backtest OOS and $2,000 | automatic: `STOP RULE` flag in `latest.md` |
+| Fills per session | 50% to 150% of the backtest's 2021+ rate | `latest.md` shows both; judged weekly |
+| Positions held (average) | 50% to 150% of the backtest's average over 2021+ | weekly, from `daily.csv` `positions` |
+| New signals per week | 50% to 200% of the backtest's 2021+ rate (catches a broken data feed or filter) | weekly, count of `sue_band` events in the signal file |
+| Spread cost per dollar traded | at most the backtest's figure x 1.25 | weekly, `spread_cost_total` in `daily.csv` over traded dollars |
 
 A result above the band is a failure to understand the strategy, not a success: investigate
 before proposing anything.

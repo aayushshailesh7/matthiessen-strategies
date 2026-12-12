@@ -234,8 +234,13 @@ def report(name: str, db: Path, broker: FrictionBroker, session: date, reports: 
         lines.append(f"| tracking z (paper mean vs backtest) | {z:.2f} | within +/-2 |")
         if abs(z) > 2:
             flags.append(f"mean daily P&L is {z:.1f} standard errors from the backtest")
-    if b.get("max_drawdown") is not None and dd > 1.5 * b["max_drawdown"]:
-        flags.append("drawdown is beyond 1.5x the backtest's out-of-sample maximum: stop rule (PAPER.md)")
+    # PAPER.md stop rule 1: the smaller of 1.5x the backtest's OOS drawdown and 10% of the allocation.
+    dd_limit = 0.10 * capital
+    if b.get("max_drawdown") is not None:
+        dd_limit = min(dd_limit, 1.5 * b["max_drawdown"])
+    lines.append(f"| drawdown stop (PAPER.md rule 1) | {dd:.2f} of {dd_limit:.2f} | |")
+    if dd > dd_limit:
+        flags.append(f"STOP RULE: drawdown ${dd:,.0f} is beyond ${dd_limit:,.0f} (PAPER.md rule 1): end the paper run")
     if revised:
         flags.append(f"replayed equity changed for {len(revised)} past session(s) (data revised): {', '.join(sorted(revised)[-5:])}")
     lines += ["", "## Positions", ""] + ([f"- {s}: {q:g}" for s, q in sorted(positions.items())] or ["- none"])
