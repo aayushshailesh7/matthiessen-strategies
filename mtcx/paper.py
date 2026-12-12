@@ -122,6 +122,8 @@ def replay(cfg_path, name, prices: Path, signals: MemorySignals, symbols: list[s
     out_dir = state / "paper"
     out_dir.mkdir(parents=True, exist_ok=True)
     final = out_dir / f"{name}.db"
+    for old in out_dir.glob(f".{name}.*.db"):       # left by a pass that was stopped mid-replay
+        old.unlink(missing_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=f".{name}.", suffix=".db", dir=out_dir)
     os.close(fd)
     os.unlink(tmp)

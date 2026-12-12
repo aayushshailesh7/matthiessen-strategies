@@ -4,7 +4,7 @@ This sets up the **paper** runner for the strategies in `config/paper-runs.toml`
 (Apple Silicon, macOS 14 or later). It never trades real money: fills are simulated, no order is
 sent to any broker, and nothing in this repo can switch to live (see "Before live" at the end).
 
-Time needed: about 20 minutes of typing, then 1 to 2 hours for the first data download.
+Time needed: about 20 minutes of typing, then about 1.5 hours for the first data download.
 
 ## 1. Prerequisites (on the mini)
 
@@ -105,7 +105,8 @@ make paper
 
 The first run downloads Alpaca daily bars for the universe (`config/universe.txt`, about 5,600
 names, roughly 30 minutes at the free API rate) and the SEC filings and earnings for the same
-names (roughly 45 minutes), builds the signal file, then runs one paper pass per strategy. Later
+names (about an hour into an empty cache: the SEC's limit is 10 requests a second and some
+requests stall), builds the signal file, then runs one paper pass per strategy. Later
 runs only fetch what is new. Then:
 
 ```bash

@@ -97,6 +97,13 @@ class PaperTest(unittest.TestCase):
         self.assertEqual([f[1:] for f in L2(str(db)).fills("t-event")], [f[1:] for f in fills])   # order ids aside
         self.assertTrue((self.reports / "t-event" / "latest.md").exists())
 
+    def test_leftover_temp_ledger_from_a_stopped_pass_is_removed(self):
+        d = self.state / "paper"
+        d.mkdir(parents=True)
+        (d / ".t-event.abc123.db").write_bytes(b"half written")
+        self.assertEqual(self.run_paper(), paper.EXIT_OK)
+        self.assertEqual(list(d.glob(".t-event.*.db")), [])
+
     def test_stale_prices_do_not_trade(self):
         self.write("SPY", 600.0, self.days[:-1])              # feed stopped a day early
         self.assertEqual(self.run_paper(), paper.EXIT_STALE)
