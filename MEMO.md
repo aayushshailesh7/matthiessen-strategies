@@ -51,6 +51,11 @@ paper to measure execution costs, not because it earned promotion (DECISIONS.md 
 of 60-session stretches of its own backtest, so the test would often end on ordinary swings. At
 $250 that falls to about 5%, and costs per dollar measure the same.
 
+**Paper book: C2 + SPY (D-018).** At $250 a name C2 uses about half the $20,000, so the paper
+book holds SPY with the rest. Backtest of the book after costs, out of sample: about 0.9 points
+a year more than SPY on the same money, with a t-stat of 0.26 (2.1 points, t 0.88, over
+2016-2026). That is not evidence of beating the S&P 500. The paper stop and tracking judge the C2 sleeve alone; SPY does not count.
+
 **Capacity:** C2's median order is 0.13% of a stock's daily volume; the book could grow to about
 $100,000 before the 90th-percentile order reaches 2% of volume. That is the capacity thesis
 holding up, and its ceiling.

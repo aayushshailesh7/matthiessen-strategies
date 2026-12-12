@@ -20,11 +20,13 @@ places orders with a broker or can switch to live trading.
   - `event_hold.py` `EventHold`: enter on a timestamped event, hold N sessions (C3, C4)
   - `below_cash.py` `BelowCash`: monthly basket of biotechs priced below net cash (C1)
   - C2 uses the firm's own `strategies.pead:PEAD` with a micro-cap signal band
+  - `pead_core.py` `PEADWithCore`: C2 unchanged, plus SPY with the cash C2 does not use (paper book)
 - `mtcx/friction.py` `FrictionBroker`: size-tiered spreads, 2%-of-ADV and 10%-of-bar caps,
   partial fills, halts, short borrow and fees, on top of the framework's realistic simulator
 - `mtcx/prep.py` point-in-time signals from prices and SEC EDGAR; `mtcx/memstore.py` signal store
 - `mtcx/backtest.py` one candidate through the framework's Engine, with in/out-of-sample stats
-- `mtcx/paper.py` daily paper pass with a stale-data guard; `mtcx/daemon.py` unattended runner
+- `mtcx/paper.py` daily paper pass with a stale-data guard; `mtcx/daemon.py` unattended runner;
+  `mtcx/sleeve.py` splits the SPY sleeve out so C2 is judged on its own
 - `mtcx/llm_events.py` offline, timestamped press-release classifier (not used in any result)
 - `config/research.toml` the four candidates as pre-registered; `config/paper.toml` and
   `config/paper-runs.toml` what paper runs; `config/universe.txt` the ticker list

@@ -146,6 +146,38 @@ class PaperTest(unittest.TestCase):
         self.assertEqual(self.status()["status"], "KILLED")
         self.assertFalse((self.state / "paper" / "t-event.db").exists())
 
+    def test_core_index_loss_does_not_trigger_the_signal_stop(self):
+        """C2 + SPY: SPY falls 20% in the paper period. The book's drawdown passes $2,000, but
+        the stop rule judges the signal sleeve, which made no trades and lost nothing."""
+        (self.root / "paper.toml").write_text(CONFIG + """
+[strategy.t-core]
+path = "mtcx.strategies.pead_core:PEADWithCore"
+owner = "member"
+stage = "paper"
+params = { kind = "sue_band", long_only = true, min_price = 0, min_dollar_volume = 0, dollars_per_name = 250, core_symbol = "SPY", core_capital = 20000 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+""")
+        with open(self.prices / "SPY.csv", "w") as f:
+            f.write("ts,open,high,low,close,volume\n")
+            paper_days = [d for d in self.days if d >= date(2026, 12, 1)]
+            for d in self.days:
+                k = paper_days.index(d) if d in paper_days else 0
+                px = 600.0 * (1 - 0.2 * k / (len(paper_days) - 1))
+                f.write(f"{d.isoformat()}T16:00:00,{px},{px},{px},{px},50000000\n")
+        args = ["run", "--config", str(self.root / "paper.toml"), "-s", "t-core",
+                "--prices", str(self.prices), "--signals", str(self.sigpath), "--signal-symbols", "crash",
+                "--start", "2026-12-01", "--state", str(self.state), "--reports", str(self.reports),
+                "--now", self.now.isoformat(), "--capital", "20000"]
+        self.assertEqual(paper.main(args), paper.EXIT_OK)
+        row = list(csv.DictReader(open(self.reports / "t-core" / "daily.csv")))[-1]
+        self.assertLess(float(row["core_pnl"]), -2000)
+        self.assertGreater(float(row["book_drawdown"]), 2000)
+        self.assertEqual(float(row["signal_pnl"]), 0.0)
+        self.assertEqual(float(row["drawdown"]), 0.0)
+        text = (self.reports / "t-core" / "latest.md").read_text()
+        self.assertIn("SPY sleeve", text)
+        self.assertNotIn("STOP RULE", text)
+
     def test_backtest_stage_strategy_is_refused(self):
         (self.root / "paper.toml").write_text(CONFIG.replace('stage = "paper"', 'stage = "backtest"'))
         self.assertEqual(self.run_paper(), paper.EXIT_ERROR)

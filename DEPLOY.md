@@ -99,9 +99,9 @@ the plan is the member's and founders' decision.
 
 ## 6. First run (downloads the data, then one paper pass)
 
-C2 paper-trades at $250 a name (`config/paper.toml`; DECISIONS.md D-016), so ordinary swings do
-not hit the $2,000 paper stop. Changing the size means a new backtest baseline
-(`reports/backtest/c2-micro-pead-250.json`) and a DECISIONS.md entry.
+The paper book is C2 at $250 a name plus SPY with the rest of the $20,000 (`c2-pead-spy` in
+`config/paper.toml`; DECISIONS.md D-016, D-018). Changing the size means new backtest baselines
+(`reports/backtest/c2-micro-pead-250.json` and `c2-pead-spy-250.json`) and a DECISIONS.md entry.
 
 ```bash
 make paper

@@ -158,6 +158,8 @@ def paper_pass() -> dict:
             cmd += ["--symbols-file", str(DATA / r["symbols_file"])]
         if r.get("baseline"):
             cmd += ["--baseline", str(HOME / r["baseline"])]
+        if r.get("book_baseline"):
+            cmd += ["--book-baseline", str(HOME / r["book_baseline"])]
         rc = run_step(f"paper:{name}", cmd)
         res[name] = rc
         if rc == 2:

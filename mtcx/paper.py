@@ -46,9 +46,11 @@ from mtc.engine import Engine
 from mtc.ledger import Ledger
 from mtc.risk import KillSwitch
 
+from .backtest import strategy_symbols
 from .calendar import LAST_KNOWN_YEAR, last_complete_session, sessions_between
 from .friction import FrictionBroker
 from .memstore import MemorySignals
+from .sleeve import closes, symbol_pnl
 
 CALENDAR_SYMBOL = "SPY"
 WARMUP_DAYS = 90
@@ -163,30 +165,50 @@ def _backtest_baseline(path: Path | None) -> dict | None:
             "cost_bps": r.get("frictions", {}).get("spread_cost_bps_of_traded")}
 
 
+def _drawdown(eq: list[float]) -> float:
+    peak, dd = 0.0, 0.0                 # worst fall from the running peak, in dollars (>= 0)
+    for e in eq:
+        peak = max(peak, e)
+        dd = max(dd, peak - e)
+    return dd
+
+
 def report(name: str, db: Path, broker: FrictionBroker, session: date, reports: Path,
-           capital: float, baseline: dict | None, status: str) -> dict:
+           capital: float, baseline: dict | None, status: str, core_symbol: str | None = None,
+           core_close: dict[str, float] | None = None, book_baseline: dict | None = None) -> dict:
+    """Daily row, latest.md and flags. With core_symbol (a book that holds an index with its
+    unused cash), every check is on the signal sleeve: the book minus the index sleeve, compared
+    with the signal's own backtest (PAPER.md). The whole book is shown for information."""
     ledger = Ledger(str(db), mode="paper")
     curve = ledger.equity_curve(name)
     fills = ledger.fills(name)
     by_day = defaultdict(list)
     for f in fills:
         by_day[f[7][:10]].append(f)
-    eq = [e for _, e in curve]
+    book_eq = [e for _, e in curve]
+    if core_symbol:
+        core_eq = symbol_pnl(fills, core_symbol, core_close or {}, [d for d, _ in curve])
+        sig_fills = [f for f in fills if f[2] != core_symbol]
+    else:
+        core_eq, sig_fills = [0.0] * len(book_eq), fills
+    eq = [a - b for a, b in zip(book_eq, core_eq)]      # the signal sleeve
     pnl = [b - a for a, b in zip([0.0] + eq[:-1], eq)]
-    peak, dd = 0.0, 0.0                 # dd: worst fall from the running peak, in dollars (>= 0)
-    for e in eq:
-        peak = max(peak, e)
-        dd = max(dd, peak - e)
+    dd = _drawdown(eq)
+    book_dd = _drawdown(book_eq)
     today = session.isoformat()
     today_fills = by_day.get(today, [])
     positions = {s: q for (st, s), q in ledger.positions(name).items() if abs(q) > 1e-9}
+    sig_positions = {s: q for s, q in positions.items() if s != core_symbol}
     queued = [(o.order.symbol, o.order.side.value, o.order.qty) for ws in broker.pending.values()
               for o in ws if o.order.strategy == name]
     row = {
-        "session": today, "status": status, "equity_pnl": round(eq[-1], 2) if eq else 0.0,
+        "session": today, "status": status, "equity_pnl": round(book_eq[-1], 2) if book_eq else 0.0,
+        "signal_pnl": round(eq[-1], 2) if eq else 0.0,
+        "core_pnl": round(core_eq[-1], 2) if core_eq else 0.0,
         "day_pnl": round(pnl[-1], 2) if pnl and curve and curve[-1][0] == today else 0.0,
-        "drawdown": round(dd, 2), "gross": round(ledger.gross_exposure(name), 2),
-        "positions": len(positions), "fills_today": len(today_fills),
+        "drawdown": round(dd, 2), "book_drawdown": round(book_dd, 2),
+        "gross": round(ledger.gross_exposure(name), 2),
+        "positions": len(sig_positions), "fills_today": len(today_fills),
         "traded_today": round(sum(f[4] * f[5] for f in today_fills), 2),
         "fees_today": round(sum(f[6] for f in today_fills), 2),
         "queued_for_next_open": len(queued),
@@ -216,7 +238,16 @@ def report(name: str, db: Path, broker: FrictionBroker, session: date, reports: 
 
     # Comparison with the backtest (out-of-sample period).
     lines = [f"# Paper: {name}, session {today}", "", f"Status: **{status}**", ""]
-    lines += ["| measure | paper | backtest (OOS) |", "|---|---|---|"]
+    if core_symbol:
+        bb = book_baseline or {}
+        lines += [f"Book = signal + {core_symbol} with the unused cash. The checks below are on the signal",
+                  f"sleeve (book minus the {core_symbol} sleeve), against the signal's own backtest (PAPER.md).", "",
+                  f"| book | paper | backtest (OOS) |", "|---|---|---|",
+                  f"| P&L, whole book ($) | {book_eq[-1] if book_eq else 0.0:.2f} | |",
+                  f"| P&L, {core_symbol} sleeve ($) | {core_eq[-1] if core_eq else 0.0:.2f} | |",
+                  f"| max drawdown, whole book ($) | {book_dd:.2f} | "
+                  f"{'n/a' if bb.get('max_drawdown') is None else format(bb['max_drawdown'], '.2f')} |", ""]
+    lines += ["| signal | paper | backtest (OOS) |", "|---|---|---|"]
     n = len(pnl)
     mean = statistics.fmean(pnl) if pnl else 0.0
     sd = statistics.pstdev(pnl) if n > 1 else 0.0
@@ -226,7 +257,7 @@ def report(name: str, db: Path, broker: FrictionBroker, session: date, reports: 
     lines.append(f"| mean daily P&L ($) | {mean:.2f} | {fb('daily_mean')} |")
     lines.append(f"| sd daily P&L ($) | {sd:.2f} | {fb('daily_std')} |")
     lines.append(f"| max drawdown ($) | {dd:.2f} | {fb('max_drawdown')} |")
-    lines.append(f"| fills per day | {len(fills) / max(n, 1):.2f} | {fb('fills_per_day')} |")
+    lines.append(f"| fills per day | {len(sig_fills) / max(n, 1):.2f} | {fb('fills_per_day')} |")
     flags = []
     if b.get("daily_mean") is not None and b.get("daily_std") and n >= 5:
         se = b["daily_std"] / n ** 0.5
@@ -270,6 +301,7 @@ def _symbols(a, sig: MemorySignals) -> list[str]:
         syms |= {s.strip().upper() for s in a.symbols_file.read_text().split() if s.strip()}
     if a.signal_symbols:
         syms |= sig.symbols(a.signal_symbols)
+    syms |= strategy_symbols(a.config, a.strategy)      # a core or hedge ETF the strategy trades
     return sorted(s for s in syms if s in have)
 
 
@@ -299,9 +331,12 @@ def cmd_run(a) -> int:
             print(f"{name}: paper period starts {a.start}; nothing to do")
             return EXIT_OK
         db, broker, _ = replay(a.config, name, a.prices, sig, symbols, a.start, state)
-        cfg_capital = a.capital
-        row = report(name, db, broker, session, a.reports, cfg_capital,
-                     _backtest_baseline(a.baseline), "OK")
+        core = config_mod.load(a.config).strategies[name].params.get("core_symbol")
+        core = str(core).upper() if core else None
+        row = report(name, db, broker, session, a.reports, a.capital,
+                     _backtest_baseline(a.baseline), "OK", core_symbol=core,
+                     core_close=closes(a.prices, core) if core else None,
+                     book_baseline=_backtest_baseline(a.book_baseline))
         write_status(state, name, "OK", f"{len(row['flags'])} flag(s)", session)
         print(json.dumps(row, indent=2))
         return EXIT_OK
@@ -346,7 +381,8 @@ def main(argv=None) -> int:
     r.add_argument("--start", required=True, type=date.fromisoformat, help="first paper session")
     r.add_argument("--state", required=True, type=Path)
     r.add_argument("--reports", required=True, type=Path)
-    r.add_argument("--baseline", type=Path, help="backtest JSON to compare against")
+    r.add_argument("--baseline", type=Path, help="backtest JSON to compare against (the signal on its own)")
+    r.add_argument("--book-baseline", type=Path, help="backtest JSON of the whole book, when it holds a core index")
     r.add_argument("--capital", type=float, default=20_000)
     r.add_argument("--now", help="pretend it is this US/Eastern time (tests, smoke runs)")
     s = sub.add_parser("status")

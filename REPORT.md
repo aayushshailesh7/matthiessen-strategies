@@ -152,8 +152,24 @@ positions earn above SPY. In this backtest that is about +1.4 points a year out 
 a t of 0.38, so it cannot be told apart from luck. Survivorship bias (below) also flatters
 the C2 half. It is not evidence that C2 beats the S&P. And SPY's share of the return is not
 an edge: under a 50/50 profit split the firm would be paying for beta it can hold for free.
-Whether a strategy may hold an index for its idle cash is a founder decision. Paper still
-trades C2 alone.
+Whether a strategy may hold an index for its idle cash is a founder decision.
+
+**The paper book (D-018).** The member chose to paper-trade this version: `c2-pead-spy`
+(`mtcx/strategies/pead_core.py`, C2 unchanged plus SPY with the unused cash, re-sized at the
+close when 5% off). Its full engine backtest with FrictionBroker
+(`reports/backtest/c2-pead-spy-250.json`, 5 trials counted) confirms the table above:
+
+| c2-pead-spy, $20,000 | P&L | Simple return/yr | Sharpe | Max DD | vs SPY on the same money | NW t |
+|---|---|---|---|---|---|---|
+| 2016-2026 | $35,899 | 16.4% | 0.89 | $9,290 | +2.1%/yr | 0.88 |
+| 2021-2026 (out of sample) | $17,023 | 14.4% | 0.84 | $4,669 | +0.9%/yr | 0.26 |
+
+Deflated Sharpe of the excess over SPY: 0.36. The C2 sleeve is identical to C2 alone at $250
+(same 3,213 fills, $20,305 P&L, $2,944 out-of-sample drawdown); SPY added 739 fills and
+$15,595. SPY is costed at the broker's top liquidity tier (10 bps half spread), far above its
+real spread, so the SPY sleeve is slightly understated. Reproduce:
+`python -m mtcx.backtest --config config/paper.toml -s c2-pead-spy --prices DATA/prices
+--signals DATA/mtcx_signals.pkl.gz --signal-symbols sue_band --benchmark SPY --trials 5`.
 
 
 ## How the numbers were made

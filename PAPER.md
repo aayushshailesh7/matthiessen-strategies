@@ -7,12 +7,21 @@ DEPLOY.md ("Before live"). Nothing in this repo can trade real money.
 
 ## What is being paper traded
 
-**C2 micro-cap PEAD** only, at **$250 a name** (40 names, about $10,000 gross; D-016), first
-session 14 December 2026 (`config/paper-runs.toml`). The backtest it is compared with is the same
-strategy at the same size (`reports/backtest/c2-micro-pead-250.json`). C2 failed
-the pre-registered backtest bar narrowly (REPORT.md), so this paper run gathers evidence on
-costs and fills; passing these criteria is necessary but not sufficient for a live review
-(DECISIONS.md D-011).
+**C2 + SPY** (`c2-pead-spy`, D-018): C2 micro-cap PEAD at **$250 a name** (40 names, about
+$10,000 gross; D-016), with the rest of the $20,000 held in SPY (re-sized at the close when it
+is 5% off). First session 14 December 2026 (`config/paper-runs.toml`).
+
+The book has two sleeves, and **every check below is on the C2 sleeve** (the book's P&L minus
+the SPY sleeve's, `mtcx/sleeve.py`), against C2 alone at the same size
+(`reports/backtest/c2-micro-pead-250.json`). The C2 sleeve of the book's backtest matches that
+file to the cent (same fills, P&L and drawdown), so it is the right baseline. SPY's moves say
+nothing about whether C2 works, so they must not end the test or hide a C2 problem. The whole
+book is shown in `latest.md` for information, against `reports/backtest/c2-pead-spy-250.json`.
+
+C2 failed the pre-registered backtest bar narrowly (REPORT.md), so this paper run gathers
+evidence on costs and fills; passing these criteria is necessary but not sufficient for a live
+review (DECISIONS.md D-011). Holding SPY inside a strategy also pays index returns through the
+50/50 split, which a founder has to accept before any live review (D-018).
 
 ## What "paper" means here
 
@@ -32,8 +41,9 @@ costs and fills; passing these criteria is necessary but not sufficient for a li
 
 ## Stop rules (any one ends the paper run as a FAIL; restarting needs a written reason in DECISIONS.md)
 
-1. **Drawdown:** paper drawdown beyond **1.5x the backtest's worst out-of-sample drawdown**, or
-   beyond **10% of the $20,000 allocation ($2,000)**, whichever is smaller.
+1. **Drawdown:** the C2 sleeve's paper drawdown beyond **1.5x C2's worst out-of-sample backtest
+   drawdown**, or beyond **10% of the $20,000 allocation ($2,000)**, whichever is smaller. The
+   SPY sleeve is not counted: a market fall is not a C2 failure.
 2. **Stale data traded:** any session where a pass traded on data the guard should have refused
    (found in the log or the daily report). One instance fails the run: it means the guard is broken.
 3. **Unexplained divergence:** the replayed history of past sessions changes (data revision flag

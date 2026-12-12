@@ -28,6 +28,7 @@ from mtc.research.stats import deflated_sharpe
 
 from .friction import BorrowModel, FrictionBroker
 from .memstore import MemorySignals
+from .sleeve import closes, symbol_pnl
 
 OOS_START = date(2021, 1, 1)
 
@@ -157,7 +158,28 @@ def run(cfg_path, name, prices, signals, symbols, start, end, capital, benchmark
         "capacity_book_at_2pct_adv_p90": cap_book,
         "risk_events": {"loss_halts": halts, "risk_rejections": rejects},
         "by_year": _by_year(days, pnl, excess, capital),
+        "signal_sleeve": _signal_sleeve(firm.strategies[name].params, fills, prices, days, pnl, capital, split),
     }
+
+
+def _signal_sleeve(params, fills, prices, days, pnl, capital, split):
+    """For a strategy that parks unused cash in an index (core_symbol): the signal's P&L with the
+    index sleeve taken out, so it can be compared with the signal run on its own."""
+    core = params.get("core_symbol")
+    if not core:
+        return None
+    core = str(core).upper()
+    iso = [d.isoformat() for d in days]
+    core_cum = symbol_pnl(fills, core, closes(prices, core), iso)
+    core_pnl = [b - a for a, b in zip([0.0] + core_cum[:-1], core_cum)]
+    sig = [a - b for a, b in zip(pnl, core_pnl)]
+    s_is, s_oos = split(sig)
+    c_is, c_oos = split(core_pnl)
+    return {"core_symbol": core,
+            "signal": {"full": _stats(sig, capital), "in_sample": _stats(s_is, capital), "out_of_sample": _stats(s_oos, capital)},
+            "core": {"full": _stats(core_pnl, capital), "in_sample": _stats(c_is, capital), "out_of_sample": _stats(c_oos, capital)},
+            "core_fills": sum(1 for f in fills if f[2] == core),
+            "signal_fills": sum(1 for f in fills if f[2] != core)}
 
 
 def _by_year(days, pnl, excess, capital):
@@ -166,6 +188,13 @@ def _by_year(days, pnl, excess, capital):
         out[d.year][0] += p
         out[d.year][1] += e
     return {y: {"return_on_capital": v[0] / capital, "excess_on_capital": v[1] / capital} for y, v in sorted(out.items())}
+
+
+def strategy_symbols(cfg_path, name) -> set[str]:
+    """Symbols a strategy trades by name in its params (core or hedge ETF), so the feed has them."""
+    params = config_mod.load(cfg_path).strategies[name].params
+    return {str(params[k]).upper() for k in ("core_symbol", "hedge_symbol")
+            if params.get(k) and str(params[k]).lower() != "none"}
 
 
 def main(argv=None):
@@ -192,6 +221,7 @@ def main(argv=None):
         syms |= {s.strip().upper() for s in a.symbols_file.read_text().split() if s.strip()}
     if a.signal_symbols:
         syms |= sig.symbols(a.signal_symbols)
+    syms |= strategy_symbols(a.config, a.strategy)
     syms = sorted(s for s in syms if s in have)
     res = run(a.config, a.strategy, a.prices, sig, syms, datetime.fromisoformat(a.start),
               datetime.fromisoformat(a.end) if a.end else None, a.capital, a.benchmark, a.trials,

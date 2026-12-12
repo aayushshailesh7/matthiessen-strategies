@@ -14,10 +14,22 @@ impact_coef = 0.8
 
 # C2 as in config/research.toml except the size: $250 a name instead of $500 (D-016), so the
 # $2,000 paper stop is not hit by ordinary swings. Status: failed the pre-registered bar on the
-# excess-return basis (REPORT.md); paper run is for evidence on costs and fills only (D-011).
+# excess-return basis (REPORT.md). Not paper-traded on its own any more (D-018): it is the
+# baseline for the signal sleeve of c2-pead-spy below (reports/backtest/c2-micro-pead-250.json).
 [strategy.c2-micro-pead]
 path = "strategies.pead:PEAD"
 owner = "member"
-stage = "paper"
+stage = "backtest"
 params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 250, max_names = 40, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+
+# The paper-traded book (D-018, member's decision): C2 exactly as above, plus every dollar of the
+# $20,000 that C2 is not using held in SPY (re-sized at the close when 5% off). Backtest of the
+# whole book: reports/backtest/c2-pead-spy-250.json. Holding SPY inside a strategy pays index
+# returns through the 50/50 split: a founder must accept that before any live review.
+[strategy.c2-pead-spy]
+path = "mtcx.strategies.pead_core:PEADWithCore"
+owner = "member"
+stage = "paper"
+params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 250, max_names = 40, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5, core_symbol = "SPY", core_capital = 20000, core_band = 0.05 }
 limits = { max_position = 100000, max_order_qty = 100000, max_gross = 30000, daily_loss_limit = 2500, max_orders_per_min = 1000 }

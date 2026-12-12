@@ -199,3 +199,22 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - **Founder question, open:** may a strategy hold SPY (or T-bills) with the part of its
   allocation it does not use? Under the 50/50 split that pays out beta the firm can hold
   itself, so the paper config is unchanged (C2 alone, $250 a name).
+
+## D-018 (2026-12-12) Paper book: C2 + SPY with the unused cash (member's decision)
+- **Decision:** paper-trade `c2-pead-spy` instead of C2 alone: C2 exactly as in D-016 ($250 a
+  name), plus SPY with whatever part of the $20,000 C2 is not using
+  (`mtcx/strategies/pead_core.py`; floor((20,000 - C2's book) / SPY price) shares, re-sized at
+  the close when more than 5% off). C2 alone moves to stage `backtest` in `config/paper.toml`.
+- **Evidence (D-017 and `reports/backtest/c2-pead-spy-250.json`):** the book beats SPY in the
+  backtest by about 0.9 points a year out of sample (t 0.26) and 2.1 points over 2016-2026
+  (t 0.88). That is not significant. The member accepted this: the aim is not to leave half
+  the allocation in cash.
+- **The test stays a test of C2.** The book's C2 sleeve matches C2 alone to the cent, so
+  tracking, fills and the $2,000 drawdown stop (PAPER.md) are judged on the C2 sleeve against
+  `c2-micro-pead-250.json`; the SPY sleeve is split out (`mtcx/sleeve.py`) and shown for
+  information. Otherwise an ordinary market fall (SPY fell 19% in 2018, 34% in 2020, 25% in
+  2022 and 19% in 2025) would end the paper run without saying anything about C2. This was settled before the
+  first paper session (14 December 2026), so no criterion moved after a result.
+- **Founder question, still open (from D-017):** the SPY sleeve pays index returns through the
+  50/50 split. A founder must accept that, or ask for C2 alone, before any live review.
+- 5 trials are now counted for C2-family deflated Sharpe (C1-C4 plus this book).
