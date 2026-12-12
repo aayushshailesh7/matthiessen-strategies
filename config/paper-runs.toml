@@ -1,0 +1,10 @@
+# Which strategies the daily runner paper-trades, and how. Read by mtcx.daemon.
+
+[paper]
+config = "config/paper.toml"
+capital = 20000
+
+[run.c2-micro-pead]
+signal_symbols = "sue_band"                        # feed: every symbol that has had a C2 event
+baseline = "reports/backtest/c2-micro-pead.json"   # compared against in latest.md
+start = "2026-12-14"                               # first paper session

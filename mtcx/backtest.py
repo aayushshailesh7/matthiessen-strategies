@@ -64,13 +64,13 @@ def _bench_returns(prices: Path, symbol: str | None) -> dict[date, float]:
 
 
 def run(cfg_path, name, prices, signals, symbols, start, end, capital, benchmark, trials,
-        borrow_fee=None, adv_participation=0.02, log=print) -> dict:
+        borrow_fee=None, adv_participation=0.02, log=print, ledger_path=":memory:") -> dict:
     firm = config_mod.load(cfg_path)
     if name not in firm.strategies:
         sys.exit(f"unknown strategy {name!r}")
     borrow = BorrowModel() if borrow_fee is None else BorrowModel(fee_annual=borrow_fee)
     broker = FrictionBroker(firm, adv_participation=adv_participation, borrow=borrow)
-    ledger = Ledger(":memory:", mode="backtest")
+    ledger = Ledger(str(ledger_path), mode="backtest")
 
     # Record gross exposure and participation, without touching the framework's classes.
     exposure: dict[str, float] = {}
@@ -183,6 +183,7 @@ def main(argv=None):
     p.add_argument("--trials", type=int, default=1)
     p.add_argument("--borrow-fee", type=float)
     p.add_argument("--out", type=Path)
+    p.add_argument("--ledger", default=":memory:", help="keep the ledger in this SQLite file (mtc report --db reads it)")
     a = p.parse_args(argv)
     sig = MemorySignals.load(a.signals)
     have = {x.stem for x in a.prices.glob("*.csv")}
@@ -194,7 +195,7 @@ def main(argv=None):
     syms = sorted(s for s in syms if s in have)
     res = run(a.config, a.strategy, a.prices, sig, syms, datetime.fromisoformat(a.start),
               datetime.fromisoformat(a.end) if a.end else None, a.capital, a.benchmark, a.trials,
-              borrow_fee=a.borrow_fee, log=lambda m: print(m, flush=True))
+              borrow_fee=a.borrow_fee, log=lambda m: print(m, flush=True), ledger_path=a.ledger)
     res["symbols_fed"] = len(syms)
     text = json.dumps(res, indent=2, default=str)
     if a.out:

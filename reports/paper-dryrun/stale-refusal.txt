@@ -1,0 +1,4 @@
+c2-micro-pead: NOT TRADING, data is not safe to act on:
+  - SPY last bar 2026-12-11, expected 2026-12-14: price feed is stale
+  - only 0% of 1804 active names have a bar for 2026-12-14 (need 90%): price download incomplete
+  - signals built 2026-12-12 03:09, before session 2026-12-14: run the refresh first

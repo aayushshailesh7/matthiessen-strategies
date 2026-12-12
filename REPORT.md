@@ -5,7 +5,127 @@ All four candidates, their parameters, periods and kill rules were fixed in
 afterwards. Each ran once through the framework's own Engine, gateway, risk checks and ledger,
 unchanged, with our `FrictionBroker` for fills.
 
-<!-- RESULTS -->
+## Verdict
+
+**All four candidates fail the pre-registered kill rule.** None is a paper candidate under the
+rule we wrote before testing. Ranked by out-of-sample evidence after costs:
+
+1. **C2 micro-cap PEAD**: best, and the only one whose result is spread across many names, but
+   it fails narrowly (out-of-sample Sharpe vs IWC 0.31 < 0.5 and deflated Sharpe 0.65 < 0.95),
+   and its excess return was negative in 2025 and 2026. **Selected for paper as an
+   evidence-gathering run only** (DECISIONS.md D-011): it cannot go to a live review on paper
+   results alone.
+2. **C1 below-cash biotech**: positive, but the out-of-sample Sharpe vs XBI is 0.10, the
+   drawdown is twice its average exposure, and 64% of its P&L comes from five names (one, SPRB,
+   is 32%). Dropped.
+3. **C3 dilution short**: loses money 2016-2020, makes a little after; the gross edge exists
+   (+$11.5k before costs) but borrow fees and spreads eat all of it. At a 75%/yr borrow fee it
+   loses $19.7k. Dropped.
+4. **C4 micro-cap overreaction**: there is no reversal to buy. Crashed micro-caps without news
+   keep falling (median round trip -4.8%); it loses money before costs. Dropped.
+
+## Results after costs ($20,000 book, 2016-01-04 to 2026-12-11)
+
+In-sample (IS) 2016-2020; out-of-sample (OOS) 2021-01-04 to 2026-12-11, run once. Sharpe,
+t and deflated Sharpe are on excess P&L where there is a benchmark (absolute for C3).
+
+| strategy | measured vs | IS Sharpe | OOS Sharpe | OOS NW t | IS P&L | OOS P&L | OOS P&L vs bench | max DD (full) | turnover/yr | deflated Sharpe | book at 2% ADV (p90) | fills |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c1-below-cash | XBI (excess) | 0.70 | 0.10 | 0.21 | $13,609 | $21,113 | $5,114 | $18,521 | 4.3x | 0.33 | $30,908 | 816 |
+| c2-micro-pead | IWC (excess) | 0.63 | 0.31 | 0.90 | $24,194 | $15,859 | $6,489 | $9,556 | 4.0x | 0.65 | $102,635 | 3219 |
+| c3-dilution-short | none (absolute) | -0.83 | 0.33 | 0.80 | $-7,125 | $4,662 | $4,662 | $10,705 | 9.1x | 0.08 | $887,430 | 5372 |
+| c3 stress: borrow 75%/yr | none (absolute) | -1.64 | -0.38 | -0.93 | $-14,236 | $-5,442 | $-5,442 | $24,727 | 9.1x | 0.00 | $887,430 | 5372 |
+| c4-micro-overreaction | IWC (excess) | -0.44 | -1.05 | -2.25 | $-3,287 | $-21,801 | $-24,952 | $25,881 | 50.8x | 0.00 | $285,559 | 3818 |
+
+Absolute (not benchmark-adjusted) out-of-sample Sharpe: C1 0.37, C2 0.64, C3 0.33, C4 -0.89.
+"Book at 2% ADV (p90)" is the book size at which the 90th-percentile fill would reach 2% of
+average daily volume. The largest single fill was 3.0% of the 20-day mean dollar volume (C1):
+the cap uses the simulator's own share-volume average, which differs slightly from this measure.
+
+### Kill rule, applied as written
+
+Dead if the OOS result after costs is <= 0 vs the benchmark (C3: absolute), **or** the
+full-period deflated Sharpe at 4 trials is under 0.95 **and** the OOS Sharpe is under 0.5.
+
+| | OOS vs benchmark | deflated Sharpe | OOS Sharpe | verdict |
+|---|---|---|---|---|
+| C1 | +$5,114 | 0.33 | 0.10 | dead (second clause) |
+| C2 | +$6,489 | 0.65 | 0.31 | dead (second clause) |
+| C3 | +$4,662 (absolute) | 0.08 | 0.33 | dead (second clause) |
+| C4 | -$24,952 | 0.00 | -1.05 | dead (both clauses) |
+
+The rule does not say whether "OOS Sharpe" is on excess or absolute P&L. We read it on the same
+basis as the first clause and the deflated Sharpe (excess). On absolute P&L, C2's OOS Sharpe is
+0.64 and it would pass; we do not switch readings after seeing results, and most of C2's
+absolute return is micro-cap market exposure that IWC would have given for free.
+
+### What the costs did
+
+| | P&L before spread and fees | spread + fees (+ borrow) | P&L after | costs as share of gross |
+|---|---|---|---|---|
+| C1 | $39,778 | $5,056 | $34,722 | 13% |
+| C2 | $51,597 | $11,545 | $40,052 | 22% |
+| C3 | $11,514 | $13,977 (borrow $9,245) | -$2,463 | 121% |
+| C4 | -$18,104 | $6,983 | -$25,087 | n/a |
+
+Square-root impact is inside the fill prices and not separated here. C2 pays about 68 bps of half
+spread per dollar traded (most of its names sit in the 60 bps tier), C1 about 61 bps.
+
+### What drives each result (P&L by symbol, `scripts/attribution.py`)
+
+| | names traded | best name | top 5 share of P&L | P&L without the best 5 |
+|---|---|---|---|---|
+| C1 | 154 | SPRB +$11,008 (a +1,378% day, 6 Oct 2025) | 64% | $12,522 |
+| C2 | 673 | ROOT +$2,942 | 25% | $30,055 |
+| C4 | 1,127 | DFNS +$8,434 (a +755% day) | n/a (loss) | -$42,214 |
+
+C2 is the only candidate whose result does not hang on a few outliers. C1's is mostly a handful
+of biotech jumps, which is what a below-cash basket is (cheap options on trial news), but 154
+names over 11 years is too few to tell skill from luck. C4's winners include at least one data
+error: MI shows a +9,543% day on 18 May 2026, almost certainly a reverse split Yahoo did not
+adjust; it added $1,859 to a strategy that loses anyway.
+
+### C2 by year (return on the $20,000 book; excess = vs IWC on the same exposure)
+
+| | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| return | 34.0% | 33.3% | -5.1% | 13.9% | 44.9% | 35.7% | -4.9% | 12.4% | 19.4% | 11.1% | 5.7% |
+| excess | 5.4% | 20.6% | 4.0% | -5.1% | 19.0% | 14.4% | 22.8% | 0.2% | 7.8% | -10.6% | -2.1% |
+
+The edge over IWC was concentrated in 2017, 2020-2022 and has been flat to negative since 2023,
+the same decay the firm saw in its own PEAD book (docs/EDGE.md: Sharpe 0.85 for 2014-26, 0.31
+for 2023-26).
+
+### Capacity
+
+At $500 a name C2's median fill is 0.13% of ADV and the 90th percentile 0.39%: the book could
+grow to about $100,000 before its 90th-percentile fill reaches 2% of ADV. That is the capacity
+argument in numbers, and also its ceiling: this is a strategy for a five- or low-six-figure
+book, not more. C1's capacity is about $31,000 (its names are thinner). C3's and C4's volume
+capacity is large, but they do not make money.
+
+### Configurations tried (all counted)
+
+| run | what | used for |
+|---|---|---|
+| C1, C2, C3, C4 | the four pre-registered configurations, once each | results above; 4 trials in the deflated Sharpe |
+| C3 borrow 75%/yr | the pre-registered stress, same configuration | stress row above (not a new trial) |
+| C1 on partial data | pipeline check while data was still downloading (2,651 symbols) | timing only; output not used |
+| C1, C2, C4 again | identical configurations with the ledger saved to disk | the attribution table; same numbers |
+
+No parameter was changed after any result was seen.
+
+### Paper dry run (mechanics only, research data)
+
+Alpaca rejected the keys (HTTP 401), so there was no live-data paper run. To test the pipeline
+end to end, C2 was replayed through the paper runner (`mtcx.paper`, engine `paper` mode) on the
+research data from 2 November to 11 December 2026: 30 sessions,
+40 names held, -$1,735 (drawdown $2,427), 1.33 fills a day vs 1.17 in the backtest, tracking
+z -1.41 (inside +/-2). A second run dated Monday 14 December, with no new data, refused to
+trade and named all three reasons (stale prices, 0% coverage, old signals). Files:
+`reports/paper-dryrun/`. This is not a paper result: Yahoo data may not be used for paper
+trading (framework docs/DATA.md).
+
 
 ## How the numbers were made
 

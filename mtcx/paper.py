@@ -219,11 +219,12 @@ def report(name: str, db: Path, broker: FrictionBroker, session: date, reports: 
     mean = statistics.fmean(pnl) if pnl else 0.0
     sd = statistics.pstdev(pnl) if n > 1 else 0.0
     b = baseline or {}
+    fb = lambda k: "n/a" if b.get(k) is None else f"{b[k]:.2f}"
     lines.append(f"| sessions | {n} | |")
-    lines.append(f"| mean daily P&L ($) | {mean:.2f} | {b.get('daily_mean', 'n/a')} |")
-    lines.append(f"| sd daily P&L ($) | {sd:.2f} | {b.get('daily_std', 'n/a')} |")
-    lines.append(f"| max drawdown ($) | {dd:.2f} | {b.get('max_drawdown', 'n/a')} |")
-    lines.append(f"| fills per day | {len(fills) / max(n, 1):.2f} | {b.get('fills_per_day', 'n/a')} |")
+    lines.append(f"| mean daily P&L ($) | {mean:.2f} | {fb('daily_mean')} |")
+    lines.append(f"| sd daily P&L ($) | {sd:.2f} | {fb('daily_std')} |")
+    lines.append(f"| max drawdown ($) | {dd:.2f} | {fb('max_drawdown')} |")
+    lines.append(f"| fills per day | {len(fills) / max(n, 1):.2f} | {fb('fills_per_day')} |")
     flags = []
     if b.get("daily_mean") is not None and b.get("daily_std") and n >= 5:
         se = b["daily_std"] / n ** 0.5
