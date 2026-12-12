@@ -22,14 +22,15 @@ rule we wrote before testing. Ranked by out-of-sample evidence after costs:
    (+$11.5k before costs) but borrow fees and spreads eat all of it. At a 75%/yr borrow fee it
    loses $19.7k. Dropped.
 4. **C4 micro-cap overreaction**: there is no reversal to buy. Crashed micro-caps without news
-   keep falling (median round trip -4.8%); it loses money before costs. Dropped.
+   keep falling (1,903 round trips: median -6.0%, mean -2.3%, 62% losers, all after costs); it
+   loses money even before costs. Dropped.
 
 ## Results after costs ($20,000 book, 2016-01-04 to 2026-12-11)
 
 In-sample (IS) 2016-2020; out-of-sample (OOS) 2021-01-04 to 2026-12-11, run once. Sharpe,
 t and deflated Sharpe are on excess P&L where there is a benchmark (absolute for C3).
 
-| strategy | measured vs | IS Sharpe | OOS Sharpe | OOS NW t | IS P&L | OOS P&L | OOS P&L vs bench | max DD (full) | turnover/yr | deflated Sharpe | book at 2% ADV (p90) | fills |
+| strategy | measured vs | IS Sharpe | OOS Sharpe | OOS NW t | IS P&L | OOS P&L | OOS P&L vs bench | max DD (full, absolute) | turnover/yr | deflated Sharpe | book at 2% ADV (p90) | fills |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | c1-below-cash | XBI (excess) | 0.70 | 0.10 | 0.21 | $13,609 | $21,113 | $5,114 | $18,521 | 4.3x | 0.33 | $30,908 | 816 |
 | c2-micro-pead | IWC (excess) | 0.63 | 0.31 | 0.90 | $24,194 | $15,859 | $6,489 | $9,556 | 4.0x | 0.65 | $102,635 | 3219 |
@@ -92,8 +93,8 @@ adjust; it added $1,859 to a strategy that loses anyway.
 | return | 34.0% | 33.3% | -5.1% | 13.9% | 44.9% | 35.7% | -4.9% | 12.4% | 19.4% | 11.1% | 5.7% |
 | excess | 5.4% | 20.6% | 4.0% | -5.1% | 19.0% | 14.4% | 22.8% | 0.2% | 7.8% | -10.6% | -2.1% |
 
-The edge over IWC was concentrated in 2017, 2020-2022 and has been flat to negative since 2023,
-the same decay the firm saw in its own PEAD book (docs/EDGE.md: Sharpe 0.85 for 2014-26, 0.31
+The edge over IWC was concentrated in 2017 and 2020-2022. Since 2023 it has been +0.2%, +7.8%,
+-10.6% and -2.1% (about -5% in total), the same weakening the firm saw in its own PEAD book (docs/EDGE.md: Sharpe 0.85 for 2014-26, 0.31
 for 2023-26).
 
 ### Capacity

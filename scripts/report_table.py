@@ -35,7 +35,7 @@ def row(r: dict) -> list[str]:
 
 
 HEAD = ["strategy", "measured vs", "IS Sharpe", "OOS Sharpe", "OOS NW t", "IS P&L", "OOS P&L",
-        "OOS P&L vs bench", "max DD (full)", "turnover/yr", "deflated Sharpe", "book at 2% ADV (p90)", "fills"]
+        "OOS P&L vs bench", "max DD (full, absolute)", "turnover/yr", "deflated Sharpe", "book at 2% ADV (p90)", "fills"]
 
 
 def main(paths) -> None:
