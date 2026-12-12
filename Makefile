@@ -12,6 +12,7 @@
 #   sudo make install-launchd / uninstall-launchd   start-at-boot runner on/off (macOS)
 
 SHELL := /bin/bash
+export PIP_DISABLE_PIP_VERSION_CHECK := 1
 PYTHON ?= python3.12
 VENV := .venv
 PY := $(VENV)/bin/python
@@ -53,10 +54,7 @@ alpaca-check:
 kill:
 	@mkdir -p state && echo "manual stop by $$(id -un) at $$(date '+%F %T')" > state/KILL && echo "state/KILL set: paper trading stopped"
 
-unalpaca-check:
-	@$(ENV) $(PY) scripts/alpaca_check.py
-
-kill:
+unkill:
 	@rm -f state/KILL && echo "state/KILL removed: paper trading resumes at the next pass"
 
 # Pre-registered runs (research/SUMMARY.md). Needs the full data set in $(DATA).

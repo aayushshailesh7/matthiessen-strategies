@@ -47,6 +47,10 @@ Live needs `MTC_ALLOW_LIVE=1` and a live broker; positions are reconciled with t
 6. No participation check at the gateway; only the simulator caps fills by volume.
 7. `max_orders_per_min` (default 30) counts bar time in backtests, so daily cross-sectional
    strategies need it raised.
+8. (found in Phase 4) `mtc paper` (cli.py `_run`) and `mtc alpaca-run` build the Engine without
+   `signals=`, so any strategy that reads `ctx.signals` (the house PEAD book included) gets no
+   signals and trades nothing in paper or live. Only `mtc signals-backtest` passes them. This
+   repo's paper runner (`mtcx.paper`) passes them itself.
 
 ## Cluster and local AI
 

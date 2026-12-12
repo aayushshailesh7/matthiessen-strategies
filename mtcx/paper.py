@@ -268,6 +268,11 @@ def _symbols(a, sig: MemorySignals) -> list[str]:
 def cmd_run(a) -> int:
     name, state = a.strategy, a.state
     kill = KillSwitch(state)
+    firm_kill = Path(os.environ.get("MTCX_FIRM_STATE", "/opt/mtc/engine/state")) / "KILL"
+    if firm_kill.exists():
+        write_status(state, name, "KILLED", f"firm-wide kill switch {firm_kill} is set; not running", None)
+        print(f"{name}: firm-wide kill switch {firm_kill} is set; not running")
+        return EXIT_OK
     if kill.killed(name):
         write_status(state, name, "KILLED", "kill switch file present; not running", None)
         print(f"{name}: kill switch is set ({state}/KILL or KILL.{name}); not running")

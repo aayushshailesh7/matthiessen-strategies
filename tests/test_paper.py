@@ -121,6 +121,18 @@ class PaperTest(unittest.TestCase):
         self.assertEqual(self.status()["status"], "KILLED")
         self.assertFalse((self.state / "paper" / "t-event.db").exists())
 
+    def test_firm_wide_kill_switch_stops_the_run(self):
+        firm = self.root / "firm-state"
+        firm.mkdir()
+        (firm / "KILL").write_text("founder\n")
+        os.environ["MTCX_FIRM_STATE"] = str(firm)
+        try:
+            self.assertEqual(self.run_paper(), paper.EXIT_OK)
+        finally:
+            del os.environ["MTCX_FIRM_STATE"]
+        self.assertEqual(self.status()["status"], "KILLED")
+        self.assertFalse((self.state / "paper" / "t-event.db").exists())
+
     def test_backtest_stage_strategy_is_refused(self):
         (self.root / "paper.toml").write_text(CONFIG.replace('stage = "paper"', 'stage = "backtest"'))
         self.assertEqual(self.run_paper(), paper.EXIT_ERROR)
