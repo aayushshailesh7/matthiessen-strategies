@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Paper-trading runner for the member strategies (PAPER ONLY: simulated fills, no broker).
+  Rendered by `make launchd` (fills in @HOME@ and @USER@), installed by `sudo make install-launchd`.
+
+  Starts at boot, restarts if it crashes, and runs one refresh + paper pass per session at
+  MTCX_RUN_AT (.env). Logs: @HOME@/logs/mtcx.log (rotates at 10 MB, 10 files kept).
+
+  Stop trading, keep the runner:   make kill        (touches state/KILL)
+  Stop the runner completely:      sudo make uninstall-launchd
+  No secrets in this file: they are read from @HOME@/.env (mode 600, gitignored).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.matthiessen.strategies</string>
+  <key>UserName</key><string>@USER@</string>
+  <key>WorkingDirectory</key><string>@HOME@</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>@HOME@/scripts/run.sh</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <!-- SIGTERM on unload or shutdown: the runner stops its current step and exits. -->
+  <key>ExitTimeOut</key><integer>60</integer>
+  <key>ProcessType</key><string>Background</string>
+  <!-- Only startup errors land here; the runner's own log rotates. -->
+  <key>StandardOutPath</key><string>@HOME@/logs/launchd.out</string>
+  <key>StandardErrorPath</key><string>@HOME@/logs/launchd.out</string>
+</dict>
+</plist>

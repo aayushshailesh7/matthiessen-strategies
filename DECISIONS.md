@@ -58,3 +58,49 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 ## D-007 (2026-12-12) Phase 3 candidates and parameters fixed before testing
 - Four candidates (C1-C4) and their parameters, execution model, periods and kill rules are
   written in research/SUMMARY.md before any data was loaded. They are not tuned afterwards.
+
+## D-008 (2026-12-12) Alpaca free plan: IEX-only volume
+- **Question (member's):** does Alpaca's free plan give full-market or IEX-only volume?
+- **Answer: IEX-only.** Alpaca's documentation (repository `alpacahq/alpaca-docs`, last change
+  2025-04-10, file `content/market-data/_index.md`): "The **Free plan** consists of data from IEX
+  (Investors Exchange LLC)", real-time coverage "IEX" for Free vs "All US Stock Exchanges" for
+  Unlimited ($99/mo), and only the SIP feeds "combined offer 100% market volume". The bars
+  endpoint's `feed` parameter: "`sip` and `otc` are only available to those with a subscription.
+  Default is `iex` for free plans". The framework says the same (`mtc/feeds/alpaca.py`: "sip
+  (all exchanges) needs a paid data plan"). The same table lists a "15 minutes" historical delay
+  for Free, which may mean delayed SIP history is allowed; that is unverified.
+- **Not verified against the live API:** the key pair is still rejected (HTTP 401 on
+  `/v2/account` and on `/v2/stocks/bars`). Alpaca's docs site was not reachable from this
+  container, so the docs repo on GitHub was used. `make alpaca-check` (scripts/alpaca_check.py)
+  settles it as soon as the keys work: it requests the same past window with `feed=iex` and
+  `feed=sip` and prints each name's IEX share of volume.
+- **Consequence:** the paper runner asks for `feed=sip` by default and refuses to trade if it
+  does not get it (REPORT.md, "IEX-only volume"). Paying $99/mo for Unlimited is the member's
+  decision; nothing was bought.
+
+## D-009 (2026-12-12) Paper design: Alpaca bars, simulated fills, deterministic daily replay
+- **Data:** Alpaca daily bars only. Framework docs/DATA.md: "Never run paper or live trading on
+  [Yahoo]. Use Alpaca."
+- **Fills:** simulated by FrictionBroker (same cost model as the backtests), not routed to
+  Alpaca's paper account. Reasons: the framework's `alpaca-run` does not pass `signals=` to the
+  Engine (gap 8), so signal strategies would trade nothing there, and changing the framework is
+  a founder's call. Alpaca's paper fills are themselves simulated at the quote and are no better
+  a test of micro-cap execution.
+- **Replay:** each pass rebuilds the paper ledger from the paper start date, then swaps it in with
+  one rename. A crash, stop or reboot cannot leave half-written state, open orders are never lost
+  between runs, and re-running a day gives the same answer. The daily log keeps what each day
+  reported, and the report flags any past day whose replayed result changed (vendor revisions).
+- **Guard:** no trading unless the calendar symbol has the last complete session's bar, at least
+  90% of recently active names have it too, and the signal file was rebuilt after that close.
+  Partial-day data (a bar dated after the last complete session) is also refused.
+- Success criteria were written first, in PAPER.md.
+
+## D-010 (2026-12-12) Deployment layout
+- Own checkout (suggested `/opt/mtc-strategies`), own venv with Python 3.12 and the framework
+  pinned to commit 42ecab8 (`requirements.lock`), so the prod box's `/opt/mtc` checkout can move
+  on without changing these results. The framework's runtime has no third-party dependencies.
+- One launchd daemon (`com.matthiessen.strategies`, RunAtLoad + KeepAlive) runs `mtcx.daemon`,
+  which does one pass per session at `MTCX_RUN_AT` (17:15 Central) and catches up after downtime.
+  Logs rotate in Python (10 MB x 10). Secrets only in `.env` (gitignored, mode 600).
+- Nothing in this repo reads `MTC_ALLOW_LIVE`, builds a live broker or runs the engine in live
+  mode; a unit test (tests/test_daemon.py) fails if that changes.

@@ -1,0 +1,4 @@
+# Exact install set for `make setup` (Python 3.12). Update only together with a re-run of
+# `make test` and the backtests, and record the change in DECISIONS.md.
+matthiessen-engine @ git+https://github.com/zachmb/matthiessen@42ecab8bdf3b6b2b238555e3cb8d45fa5e5d2652#subdirectory=engine
+setuptools==80.9.0

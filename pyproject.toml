@@ -1,0 +1,17 @@
+[project]
+name = "mtcx"
+version = "0.1.0"
+description = "Matthiessen member strategies: small-cap event candidates, friction model, paper runner"
+requires-python = ">=3.12,<3.13"
+# The framework, pinned to the exact commit these strategies were tested against. Its runtime has
+# no third-party dependencies; neither does this package.
+dependencies = [
+  "matthiessen-engine @ git+https://github.com/zachmb/matthiessen@42ecab8bdf3b6b2b238555e3cb8d45fa5e5d2652#subdirectory=engine",
+]
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mtcx*"]

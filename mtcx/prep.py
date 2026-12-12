@@ -184,7 +184,10 @@ def build(prices: Path, edgar: Path, sue_db: Path | None, out: Path, log=print) 
     first_of_month = [d for i, d in enumerate(cal) if i == 0 or d.month != cal[i - 1].month]
     sig = MemorySignals()
     counts = defaultdict(int)
-    raw_dir = prices / "raw"
+    # Yahoo research data keeps as-traded bars in prices/raw. Alpaca bars (paper) have no raw copy:
+    # there the latest day's adjusted price equals the traded price, and dollar volume is
+    # split-invariant, so the filters use the same files.
+    raw_dir = prices / "raw" if (prices / "raw").is_dir() else prices
     symbols = sorted(p.stem for p in prices.glob("*.csv"))
     biotech: list[str] = []
 
