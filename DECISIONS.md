@@ -130,3 +130,18 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - The C3 borrow stress (75%/yr) was the pre-registered stress, not a new trial.
 - C1, C2 and C4 were run a second time with identical configurations only to save the ledgers
   for the attribution; the numbers matched.
+
+## D-013 (2026-12-12) Alpaca still rejected with the third key ID; what was and was not done
+- With key ID `PKII...` (the third; file `/home/user/.alpaca_key_id`, mode 600, outside git) and
+  the secret injected by the session proxy under `APCA-API-SECRET-KEY` on both hosts:
+  `GET https://paper-api.alpaca.markets/v2/account` -> HTTP 401 `{"message": "unauthorized."}`;
+  `GET https://data.alpaca.markets/v2/stocks/bars?symbols=SPY&timeframe=1Day&feed=iex` -> HTTP 401
+  (nginx). Retried at 02:50, 03:00 and 03:26 UTC. The fresh-install `make alpaca-check` gives the
+  same 401.
+- Likely causes, in order: the saved secret is not the one paired with this key ID (the
+  network secret was saved before the third key ID arrived, or from a different regeneration);
+  or the pair belongs to a live account (live keys are refused on the paper host).
+- **Not done, because of this:** the live-data paper smoke test, and the measured IEX-vs-SIP
+  volume comparison. Done instead: the volume answer from Alpaca's documentation (D-008), the
+  paper runner tested end to end on research data (REPORT.md, "Paper dry run"), and
+  `make alpaca-check`, which does both checks the moment a working pair is in `.env`.

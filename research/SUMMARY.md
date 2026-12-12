@@ -69,3 +69,8 @@ momentum (no float or borrow data; the profitable side is hard-to-borrow shorts)
   under 0.95 **and** the out-of-sample Sharpe is under 0.5. A candidate that passes is a paper
   candidate, not a live one.
 - **Trials:** 4 (one per candidate) plus any variant, each labelled and counted in REPORT.md.
+
+## Results (added after testing; the plan above was not changed)
+
+All four candidates failed the kill rule; C2 came closest and goes to paper for evidence on
+costs only. See REPORT.md and DECISIONS.md D-011.
