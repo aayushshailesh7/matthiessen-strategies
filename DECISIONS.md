@@ -29,3 +29,10 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   secret key, but the key ID header (`APCA-API-KEY-ID`) is not attached, and the
   `ALPACA_API_KEY_ID` / `MTC_SEC_USER_AGENT` environment variables are not loaded in the running
   session (environment variables load when a session starts). Work stopped here as instructed.
+
+## D-005 (2026-12-12) Access check, second try
+- **SEC EDGAR: works** with a declared contact in the User-Agent (kept outside git, in
+  `/home/user/.sec_user_agent` for this cloud session; `MTC_SEC_USER_AGENT` on the minis).
+- **Alpaca: still HTTP 401** (`{"message": "unauthorized."}` on `GET /v2/account`; nginx 401 on
+  `GET /v2/stocks/bars`) with the key ID sent in `APCA-API-KEY-ID` and the saved secret injected
+  under `APCA-API-SECRET-KEY` on both hosts. The pair is being rejected by Alpaca. Stopped again.
