@@ -50,7 +50,7 @@ def _stats(pnl: list[float], capital: float) -> dict:
         w = 1 - l / (L + 1)
         var += 2 * w * sum(dev[t] * dev[t - l] for t in range(l, T)) / T
     nw_t = mean / math.sqrt(var / T) if var > 0 else 0.0
-    return {"days": T, "pnl": eq, "ann_return_on_capital": mean * 252 / capital,
+    return {"days": T, "pnl": eq, "daily_mean": mean, "daily_std": sd, "ann_return_on_capital": mean * 252 / capital,
             "ann_vol_on_capital": sd * math.sqrt(252) / capital,
             "sharpe": mean / sd * math.sqrt(252) if sd > 0 else 0.0, "nw_t": nw_t,
             "max_drawdown": mdd, "max_drawdown_pct_capital": mdd / capital}
@@ -147,7 +147,10 @@ def run(cfg_path, name, prices, signals, symbols, start, end, capital, benchmark
         "avg_gross_exposure": avg_exp,
         "turnover_per_year": traded["notional"] / 2 / avg_exp / years if avg_exp else None,
         "fills": len(fills), "entries_approx": opened,
-        "frictions": {"spread_cost": st.spread_cost, "borrow_fees": st.borrow_fees,
+        "fills_per_day": len(fills) / len(days) if days else None,
+        "traded_notional": traded["notional"],
+        "frictions": {"spread_cost": st.spread_cost,
+                      "spread_cost_bps_of_traded": 1e4 * st.spread_cost / traded["notional"] if traded["notional"] else None, "borrow_fees": st.borrow_fees,
                       "fees_total": sum(f[6] for f in fills), "halt_cancels": st.halt_cancels,
                       "borrow_rejects": st.borrow_rejects, "capped_fills": st.capped_fills},
         "participation_of_adv": {"median": q(0.5), "p90": p90, "max": part_sorted[-1] if part_sorted else None},

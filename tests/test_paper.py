@@ -1,0 +1,131 @@
+"""The paper runner: stale-data guard, kill switch, atomic replay, daily log, idempotent re-runs."""
+import csv
+import json
+import os
+import tempfile
+import unittest
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from mtcx import paper
+from mtcx.calendar import is_session, last_complete_session
+from mtcx.memstore import MemorySignals
+
+CONFIG = """
+[firm]
+firm_daily_loss_limit = 6000.0
+fee_bps = 0.5
+execution = "realistic"
+participation = 0.10
+impact_coef = 0.0
+
+[strategy.t-event]
+path = "mtcx.strategies.event_hold:EventHold"
+owner = "member"
+stage = "paper"
+params = { kind = "crash", side = 1, dollars_per_name = 500, hold_days = 3, max_names = 5 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 15000, daily_loss_limit = 2500, max_orders_per_min = 1000 }
+"""
+
+
+def sessions(start, end):
+    d, out = start, []
+    while d <= end:
+        if is_session(d):
+            out.append(d)
+        d += timedelta(days=1)
+    return out
+
+
+class PaperTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.prices = self.root / "prices"
+        self.prices.mkdir()
+        self.state = self.root / "state"
+        self.reports = self.root / "reports"
+        (self.root / "paper.toml").write_text(CONFIG)
+        self.days = sessions(date(2026, 9, 1), date(2026, 12, 11))
+        for sym, px in (("SPY", 600.0), ("AAA", 10.0), ("BBB", 5.0)):
+            self.write(sym, px, self.days)
+        sig = MemorySignals()
+        sig.add("AAA", "crash", datetime(2026, 12, 7, 16, 5), -0.25)
+        self.sigpath = self.root / "signals.pkl.gz"
+        sig.save(self.sigpath)
+        self.now = datetime(2026, 12, 11, 18, 0)            # Friday evening, after the bars are final
+
+    def write(self, sym, px, days):
+        with open(self.prices / f"{sym}.csv", "w") as f:
+            f.write("ts,open,high,low,close,volume\n")
+            for d in days:
+                f.write(f"{d.isoformat()}T16:00:00,{px},{px * 1.01},{px * 0.99},{px},1000000\n")
+
+    def run_paper(self, **kw):
+        args = ["run", "--config", str(self.root / "paper.toml"), "-s", "t-event",
+                "--prices", str(self.prices), "--signals", str(self.sigpath), "--signal-symbols", "crash",
+                "--start", "2026-12-01", "--state", str(self.state), "--reports", str(self.reports),
+                "--now", kw.get("now", self.now).isoformat()]
+        return paper.main(args)
+
+    def status(self):
+        return json.loads((self.state / "paper" / "status.json").read_text())["t-event"]
+
+    def test_last_complete_session(self):
+        self.assertEqual(last_complete_session(datetime(2026, 12, 11, 12, 0)), date(2026, 12, 10))
+        self.assertEqual(last_complete_session(datetime(2026, 12, 11, 17, 0)), date(2026, 12, 11))
+        self.assertEqual(last_complete_session(datetime(2026, 12, 13, 9, 0)), date(2026, 12, 11))   # Sunday
+        self.assertEqual(last_complete_session(datetime(2026, 11, 26, 20, 0)), date(2026, 11, 25))  # Thanksgiving
+
+    def test_run_trades_logs_and_rerun_is_identical(self):
+        self.assertEqual(self.run_paper(), paper.EXIT_OK)
+        self.assertEqual(self.status()["status"], "OK")
+        db = self.state / "paper" / "t-event.db"
+        self.assertTrue(db.exists())
+        rows = list(csv.DictReader(open(self.reports / "t-event" / "daily.csv")))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["session"], "2026-12-11")
+        # crash signal after the close on 7 Dec -> bought at the 8 Dec open, held 3 sessions, sold
+        # at the close-to-open on 11 Dec: two fills in the ledger
+        from mtc.ledger import Ledger
+        fills = Ledger(str(db)).fills("t-event")
+        self.assertEqual([f[3] for f in fills], ["buy", "sell"])
+        self.assertEqual(fills[0][7][:10], "2026-12-08")
+        before = db.read_bytes()
+        self.assertEqual(self.run_paper(), paper.EXIT_OK)    # same day again: same ledger, no new row
+        self.assertEqual(len(list(csv.DictReader(open(self.reports / "t-event" / "daily.csv")))), 1)
+        from mtc.ledger import Ledger as L2
+        self.assertEqual([f[1:] for f in L2(str(db)).fills("t-event")], [f[1:] for f in fills])   # order ids aside
+        self.assertTrue((self.reports / "t-event" / "latest.md").exists())
+
+    def test_stale_prices_do_not_trade(self):
+        self.write("SPY", 600.0, self.days[:-1])              # feed stopped a day early
+        self.assertEqual(self.run_paper(), paper.EXIT_STALE)
+        self.assertEqual(self.status()["status"], "STALE")
+        self.assertFalse((self.state / "paper" / "t-event.db").exists())
+
+    def test_partial_universe_download_does_not_trade(self):
+        self.write("AAA", 10.0, self.days[:-1])
+        self.write("BBB", 5.0, self.days[:-1])
+        self.assertEqual(self.run_paper(), paper.EXIT_STALE)
+
+    def test_old_signal_file_does_not_trade(self):
+        old = datetime(2026, 12, 10, 12).timestamp()
+        os.utime(self.sigpath, (old, old))
+        self.assertEqual(self.run_paper(), paper.EXIT_STALE)
+        self.assertIn("signals built", self.status()["detail"])
+
+    def test_kill_switch_stops_the_run(self):
+        self.state.mkdir(parents=True, exist_ok=True)
+        (self.state / "KILL").write_text("test\n")
+        self.assertEqual(self.run_paper(), paper.EXIT_OK)
+        self.assertEqual(self.status()["status"], "KILLED")
+        self.assertFalse((self.state / "paper" / "t-event.db").exists())
+
+    def test_backtest_stage_strategy_is_refused(self):
+        (self.root / "paper.toml").write_text(CONFIG.replace('stage = "paper"', 'stage = "backtest"'))
+        self.assertEqual(self.run_paper(), paper.EXIT_ERROR)
+        self.assertEqual(self.status()["status"], "ERROR")
+
+
+if __name__ == "__main__":
+    unittest.main()
