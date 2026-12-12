@@ -36,3 +36,25 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - **Alpaca: still HTTP 401** (`{"message": "unauthorized."}` on `GET /v2/account`; nginx 401 on
   `GET /v2/stocks/bars`) with the key ID sent in `APCA-API-KEY-ID` and the saved secret injected
   under `APCA-API-SECRET-KEY` on both hosts. The pair is being rejected by Alpaca. Stopped again.
+
+## D-006 (2026-12-12) Research runs on Yahoo + SEC while Alpaca is fixed
+- **Decision (member's call):** Phases 2 and 3 use Yahoo daily prices and SEC EDGAR; Alpaca is
+  verified later for the Phase 4 paper smoke test and the volume check.
+- **Yahoo is an unofficial source.** Its chart endpoint is public but undocumented, can change
+  or block without notice, and its terms do not allow redistributing the data. Data stays on the
+  machine that downloaded it (`data/` is gitignored) and is never used for paper or live trading
+  (framework docs/DATA.md).
+- **How it limits the backtests:**
+  1. **Survivorship:** only companies listed today are available. Companies that failed,
+     were delisted or were acquired are missing. This flatters long books in small caps and
+     biotech the most, and removes the best short candidates. Results are upper bounds.
+  2. **Adjusted prices:** total-return adjusted bars are used for returns; raw bars (as traded)
+     for price and liquidity filters. Reverse splits make adjusted prices meaningless as levels.
+  3. **Volume:** Yahoo reports consolidated volume, so participation caps are realistic in
+     level, but there is no quote data: spreads are estimated, not measured.
+  4. **No intraday data and no halts feed:** halts are inferred from missing or zero-volume
+     days only.
+
+## D-007 (2026-12-12) Phase 3 candidates and parameters fixed before testing
+- Four candidates (C1-C4) and their parameters, execution model, periods and kill rules are
+  written in research/SUMMARY.md before any data was loaded. They are not tuned afterwards.
