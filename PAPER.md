@@ -5,6 +5,13 @@ These rules are fixed before any paper result exists. They decide whether a stra
 founder can move a strategy to live, in the firm's own `allocations.toml`, after the checks in
 DEPLOY.md ("Before live"). Nothing in this repo can trade real money.
 
+## What is being paper traded
+
+**C2 micro-cap PEAD** only (`config/paper-runs.toml`, first session 14 December 2026). C2 failed
+the pre-registered backtest bar narrowly (REPORT.md), so this paper run gathers evidence on
+costs and fills; passing these criteria is necessary but not sufficient for a live review
+(DECISIONS.md D-011).
+
 ## What "paper" means here
 
 - The framework's Engine runs in `paper` mode on **Alpaca daily bars** (never Yahoo: framework

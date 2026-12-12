@@ -104,3 +104,29 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   Logs rotate in Python (10 MB x 10). Secrets only in `.env` (gitignored, mode 600).
 - Nothing in this repo reads `MTC_ALLOW_LIVE`, builds a live broker or runs the engine in live
   mode; a unit test (tests/test_daemon.py) fails if that changes.
+
+## D-011 (2026-12-12) Ranking and what goes to paper (decided after seeing results)
+- **All four candidates fail the pre-registered kill rule** (REPORT.md). Ranking by
+  out-of-sample evidence after costs: C2 > C1 > C3 > C4. C1, C3 and C4 are dropped.
+- **Rule reading:** "OOS Sharpe" in the kill rule is read on excess P&L (the same basis as its
+  first clause and the deflated Sharpe). On that reading C2 fails (0.31 < 0.5, deflated Sharpe
+  0.65 < 0.95). On absolute P&L it would pass (0.64). The reading was fixed by consistency, not by
+  which answer it gives, and it is the stricter one.
+- **C2 goes to paper anyway, as an evidence-gathering run, labelled as such.** This is a
+  decision made after seeing results, so it carries no weight as evidence. Reasons: C2 is the only
+  candidate whose result is spread over many names (673 names; $30k of $40k without the best 5),
+  its biggest unknown is execution cost in micro-caps, which only paper and real quotes can
+  measure, and the paper pipeline needs one real strategy to prove it works. One strategy, not
+  two: C1 fails on every measure.
+- **What C2 would need before any live review:** pass PAPER.md in full, **and** pass the same
+  kill rule (excess basis) on a survivorship-free data set (delisted names included) in a new
+  pre-registered test. A good paper period alone is not enough.
+
+## D-012 (2026-12-12) Result checks
+- P&L by symbol (`scripts/attribution.py`) to make sure no result is a data error: C1 is 64%
+  five names (SPRB alone 32%, a +1,378% day in October 2025); C4's winners include a Yahoo
+  reverse-split error (MI, +9,543% in a day), which flatters a strategy that loses anyway.
+  C2's best name is 7% of its P&L.
+- The C3 borrow stress (75%/yr) was the pre-registered stress, not a new trial.
+- C1, C2 and C4 were run a second time with identical configurations only to save the ledgers
+  for the attribution; the numbers matched.

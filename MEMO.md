@@ -28,7 +28,29 @@ universes like any other name.
 - **This is also why the edge may be small or absent:** the same friction that keeps them out
   eats our returns. Every result below is after a deliberately pessimistic cost model.
 
-<!-- RESULTS -->
+## Results (REPORT.md has the full tables)
+
+Four candidates were fixed before testing and run once each, 2016-2026, through the firm's own
+engine with a pessimistic cost model (size-tiered spreads, 2%-of-ADV cap, borrow fees, halts).
+In-sample 2016-2020, out-of-sample 2021-2026.
+
+| | idea | OOS P&L vs benchmark | OOS Sharpe vs benchmark | deflated Sharpe | verdict |
+|---|---|---|---|---|---|
+| C2 | post-earnings drift in micro-caps ($100k-$1M a day) | +$6,489 vs IWC | 0.31 | 0.65 | fails narrowly; **paper for evidence only** |
+| C1 | biotechs priced below net cash | +$5,114 vs XBI | 0.10 | 0.33 | fails; five names are 64% of P&L |
+| C3 | short after a registered offering | +$4,662 (absolute) | 0.33 | 0.08 | fails; borrow fees eat the edge |
+| C4 | buy no-news micro-cap crashes | -$24,952 vs IWC | -1.05 | 0.00 | fails; crashes keep falling |
+
+**No candidate passed the bar we set in advance.** C2 is the best: +$40,052 over 11 years on
+$20,000 after costs (13.4%/yr out of sample, Sharpe 0.64 before subtracting the micro-cap
+index), spread over 673 names. But most of that is micro-cap market exposure; its edge over IWC
+is 5.5%/yr out of sample with a t-stat of 0.9, and it was negative in 2025 and 2026. It goes to
+paper to measure execution costs, not because it earned promotion (DECISIONS.md D-011).
+
+**Capacity:** C2's median order is 0.13% of a stock's daily volume; the book could grow to about
+$100,000 before the 90th-percentile order reaches 2% of volume. That is the capacity thesis
+holding up, and its ceiling.
+
 
 ## Failure modes to watch
 
