@@ -1,0 +1,27 @@
+# --- never commit secrets, books, data or agreements ---
+.env
+.env.*
+!.env.example
+env
+*.key
+*.pem
+secrets/
+agreements/
+state/
+*.db
+*.db-journal
+*.sqlite
+data/
+logs/
+*.log
+*.log.*
+
+# python / tooling
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.DS_Store
