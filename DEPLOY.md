@@ -99,6 +99,10 @@ the plan is the member's and founders' decision.
 
 ## 6. First run (downloads the data, then one paper pass)
 
+Before the first paper session (14 December 2026 in `config/paper-runs.toml`), settle
+DECISIONS.md D-014 (C2's size versus the paper drawdown stop). If you choose to halve the size,
+change `dollars_per_name = 500` to `250` in `config/paper.toml`, commit, and record it.
+
 ```bash
 make paper
 ```
