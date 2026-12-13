@@ -218,3 +218,17 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - **Founder question, still open (from D-017):** the SPY sleeve pays index returns through the
   50/50 split. A founder must accept that, or ask for C2 alone, before any live review.
 - 5 trials are now counted for C2-family deflated Sharpe (C1-C4 plus this book).
+
+## D-019 (2026-12-13) Round 2: nothing beat the founder's PEAD book
+- **Question (member):** build anything that beats the founder's PEAD book, including C2 built
+  his way with a hedge. Three candidates were pre-registered and pushed before their runs
+  (`research/06-round2-preregistration.md`): C5 opportunistic insider purchases, C6 earnings
+  announcement premium, C7 C2's signal in his book shape hedged with IWC.
+- **Result** (`research/07-round2-results.md`): all three are dead under the pre-registered
+  rule (Sharpe -0.09, -0.69, -0.40) and each makes the founder's book worse when added to it.
+  The replica of his book (Sharpe 0.82, drawdown 11.5%) matches his published run, so the
+  comparison is like for like.
+- **Not done:** no variant of C5-C7 is re-run with new settings. 28 trials are counted.
+- **Recommendation:** support the founder's PEAD book as the firm's paper candidate. Keep the
+  member's C2 + SPY paper run as a micro-cap cost measurement only. Next real improvement is
+  better data (delisted companies included), which costs money: ask before buying.
