@@ -32,3 +32,11 @@ owner = "member"
 stage = "backtest"
 params = { kind = "eap", long_only = true, long_q = 0.0, hold_days = 7, dollars_per_name = 533, max_names = 150, min_price = 5, min_dollar_volume = 1e6, enter_at_open = true, hedge_symbol = "IWM", hedge_ratio = 0.8, hedge_band = 0.10 }
 limits = { max_position = 1000, max_order_qty = 1000, max_gross = 200000, daily_loss_limit = 3000, max_orders_per_min = 400 }
+
+# C7 (addendum, member's request): C2's micro-cap signal in the founder's book shape, hedged with IWC.
+[strategy.c7-c2-hedged]
+path = "strategies.pead:PEAD"
+owner = "member"
+stage = "backtest"
+params = { kind = "sue_band", long_only = true, long_q = 0.8, hold_days = 60, dollars_per_name = 533, max_names = 150, min_price = 0, min_dollar_volume = 0, enter_at_open = true, max_signal_age_days = 5, hedge_symbol = "IWC", hedge_ratio = 0.8, hedge_band = 0.10 }
+limits = { max_position = 100000, max_order_qty = 100000, max_gross = 200000, daily_loss_limit = 3000, max_orders_per_min = 400 }

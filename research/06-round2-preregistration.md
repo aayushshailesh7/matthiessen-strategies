@@ -89,3 +89,17 @@ earlier, so no look-ahead. Positions are held *before* the news, where PEAD hold
 - Barber, B., De George, E., Lehavy, R. and Trueman, B. (2013). The earnings announcement premium around the globe. *Journal of Financial Economics* 108.
 
 Details of these papers are from memory; check them before quoting outside the firm.
+
+## Addendum (2026-12-13, before C7 was run): C7, C2 built like the founder's book
+
+The member asked for C2 built the way R0 is. Written and pushed before any run of it. C5 and R0
+results already existed at this point (C5 failed); C6 was still running. Nothing above changes.
+
+- **Signal:** C2's `sue_band` (EDGAR earnings surprise, micro-caps trading $100k-$1M a day),
+  long_q 0.8, hold 60, enter at the open: exactly as in config/research.toml.
+- **Book, as R0's:** at most 150 names x $533, long-only, plus a short hedge at 0.8x the long
+  book re-sized when 10% off. The hedge is **IWC** (micro-cap index) instead of IWM, because
+  the book is micro-caps. C2's own filters stay (min price 0, no extra volume floor: the band
+  defines the universe). Same period, cost model, measures and criteria B1/B2/dead as above.
+- **Trials counted:** 28 (27 + this one). C2's test years were seen in round 1 (D-017), so a
+  pass here is weaker evidence than a pass by C5 or C6 would be; it will be reported that way.

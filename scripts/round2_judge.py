@@ -15,7 +15,7 @@ from pathlib import Path
 
 from mtc.research.stats import deflated_sharpe
 
-TRIALS = 27
+TRIALS = 27  # C7 is judged at 28 (addendum); see round2_judge c7 handling
 OOS = "2021-01-01"
 CAPACITY = 80_000
 RUNS = {"r0-pead": "R0 founder's PEAD book", "c5-insider-opp": "C5 opportunistic insider buys",
