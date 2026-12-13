@@ -232,3 +232,13 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - **Recommendation:** support the founder's PEAD book as the firm's paper candidate. Keep the
   member's C2 + SPY paper run as a micro-cap cost measurement only. Next real improvement is
   better data (delisted companies included), which costs money: ask before buying.
+
+## D-020 (2026-12-13) C8 turn of the month: dead, and the search stops here
+- Pre-registered and pushed before its data was downloaded
+  (`research/08-turn-of-month-preregistration.md`); run once. In 2006-2026, after the published
+  samples, SPY's month-end days beat other days by 0.4 bps a day (t 0.12). Sharpe 0.21 against
+  buy-and-hold SPY's 0.54. Dead under the pre-registered rule.
+- 29 trials are now counted on this research data. Each further idea raises the bar for all of
+  them and makes a lucky "winner" more likely, so the member and the record stop the search
+  here. Next steps that could change the answer need new information, not new tries: better data
+  (delisted companies, which costs money: ask first) or the paper runs' real fills.

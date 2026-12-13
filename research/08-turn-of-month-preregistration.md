@@ -46,3 +46,18 @@ flows, institutional window dressing. It needs one liquid ETF, so costs are tiny
 - McConnell, J. and Xu, W. (2008). Equity returns at the turn of the month. *Financial Analysts Journal* 64.
 
 Details of these papers are from memory; check them before quoting outside the firm.
+
+## Result (run once, 2026-12-13): dead
+
+`scripts/tom_test.py`, output `reports/backtest/c8-turn-of-month.json`. SPY held 19% of days.
+
+| period | window minus other days | NW t | TOM CAGR / Sharpe | SPY CAGR / Sharpe |
+|---|---|---|---|---|
+| 1993-2005 (published samples) | +8.9 bps/day | 1.84 | 8.2% / 0.57 | 10.3% / 0.43 |
+| **2006-2026 (judged)** | **+0.4 bps/day** | **0.12** | 3.1% / 0.21 | 10.6% / 0.54 |
+| 2014-2026 | +1.7 bps/day | 0.37 | 4.1% / 0.33 | 12.8% / 0.69 |
+| 2021-2026 | +3.2 bps/day | 0.50 | 5.9% / 0.36 | 12.6% / 0.60 |
+
+W1, W2 and W3 all fail; W1's t (0.12) is under the 1.5 dead line. Deflated Sharpe 2006-2026 at
+29 trials: 0.13. The effect was there in the years the papers studied and has been gone since:
+the textbook pattern of an anomaly that disappears after publication.
