@@ -15,11 +15,12 @@ from pathlib import Path
 
 from mtc.research.stats import deflated_sharpe
 
-TRIALS = 27  # C7 is judged at 28 (addendum); see round2_judge c7 handling
+TRIALS = {"c7-c2-hedged": 28}     # everything else: 27 (pre-registration and its addendum)
 OOS = "2021-01-01"
 CAPACITY = 80_000
 RUNS = {"r0-pead": "R0 founder's PEAD book", "c5-insider-opp": "C5 opportunistic insider buys",
-        "c6-eap": "C6 earnings announcement premium"}
+        "c6-eap": "C6 earnings announcement premium", "c7-c2-hedged": "C7 C2 signal, founder-style book, IWC hedge"}
+CANDIDATES = ("c5-insider-opp", "c6-eap", "c7-c2-hedged")
 
 
 def daily_pnl(db: Path, name: str) -> dict[str, float]:
@@ -53,12 +54,13 @@ def stats(x: list[float]) -> dict:
             "sharpe": m / sd * math.sqrt(252) if sd else 0.0, "nw_t": nw_t(x), "max_dd_pct_capacity": dd / CAPACITY}
 
 
-def block(series: dict[str, float]) -> dict:
+def block(series: dict[str, float], trials: int = 27) -> dict:
     days = sorted(series)
     full = [series[d] for d in days]
     out = {"full": stats(full), "in_sample": stats([series[d] for d in days if d < OOS]),
            "out_of_sample": stats([series[d] for d in days if d >= OOS])}
-    out["deflated_sharpe_27"] = deflated_sharpe(full, TRIALS)
+    out["trials"] = trials
+    out["deflated_sharpe"] = deflated_sharpe(full, trials)
     by_year = {}
     for d in days:
         by_year.setdefault(d[:4], []).append(series[d])
@@ -74,36 +76,36 @@ def main(argv=None):
     pnl = {k: daily_pnl(a.ledgers / f"r2-{k}.db", k) for k in RUNS}
     days = sorted(set().union(*pnl.values()))
     pnl = {k: {d: v.get(d, 0.0) for d in days} for k, v in pnl.items()}
-    res = {k: block(v) for k, v in pnl.items()}
-    for c in ("c5-insider-opp", "c6-eap"):
-        res[f"r0+{c}"] = block({d: pnl["r0-pead"][d] + pnl[c][d] for d in days})
+    res = {k: block(v, TRIALS.get(k, 27)) for k, v in pnl.items()}
+    for c in CANDIDATES:
+        res[f"r0+{c}"] = block({d: pnl["r0-pead"][d] + pnl[c][d] for d in days}, TRIALS.get(c, 27))
         x = [pnl["r0-pead"][d] for d in days]
         y = [pnl[c][d] for d in days]
         res[c]["corr_with_r0"] = statistics.correlation(x, y)
 
     r0 = res["r0-pead"]
     verdict = {}
-    for c in ("c5-insider-opp", "c6-eap"):
+    for c in CANDIDATES:
         s = res[c]
         combo = res[f"r0+{c}"]
         # B2 compares Sharpe of R0+C (twice the capital) with R0: Sharpe is scale-free, so fair.
         b1 = (s["full"]["sharpe"] > r0["full"]["sharpe"] and s["out_of_sample"]["sharpe"] > r0["out_of_sample"]["sharpe"]
               and s["full"]["max_dd_pct_capacity"] <= r0["full"]["max_dd_pct_capacity"]
-              and s["full"]["nw_t"] >= 2 and s["deflated_sharpe_27"] >= 0.95)
+              and s["full"]["nw_t"] >= 2 and s["deflated_sharpe"] >= 0.95)
         b2 = (combo["full"]["sharpe"] >= r0["full"]["sharpe"] + 0.10
               and combo["out_of_sample"]["sharpe"] > r0["out_of_sample"]["sharpe"] and s["full"]["nw_t"] >= 2)
         dead = s["full"]["sharpe"] < 0.3 or s["full"]["nw_t"] < 1.5
         verdict[c] = {"B1_standalone_beats_R0": b1, "B2_adds_to_R0": b2, "dead": dead}
     res["verdict"] = verdict
 
-    print(f"{'run':24}{'Sharpe':>8}{'IS':>7}{'OOS':>7}{'NW t':>7}{'ret/yr':>8}{'maxDD':>8}{'DSR27':>7}")
+    print(f"{'run':24}{'Sharpe':>8}{'IS':>7}{'OOS':>7}{'NW t':>7}{'ret/yr':>8}{'maxDD':>8}{'DSR':>7}")
     for k, s in res.items():
         if k == "verdict":
             continue
         f = s["full"]
         print(f"{k:24}{f['sharpe']:8.2f}{s['in_sample']['sharpe']:7.2f}{s['out_of_sample']['sharpe']:7.2f}"
-              f"{f['nw_t']:7.2f}{f['ann_return_on_capacity']:8.1%}{f['max_dd_pct_capacity']:8.1%}{s['deflated_sharpe_27']:7.2f}")
-    for c in ("c5-insider-opp", "c6-eap"):
+              f"{f['nw_t']:7.2f}{f['ann_return_on_capacity']:8.1%}{f['max_dd_pct_capacity']:8.1%}{s['deflated_sharpe']:7.2f}")
+    for c in CANDIDATES:
         print(c, "corr with R0", round(res[c]["corr_with_r0"], 2), verdict[c])
     for k in RUNS:
         print(k, res[k]["by_year_sharpe"])
