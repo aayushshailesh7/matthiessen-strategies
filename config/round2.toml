@@ -1,0 +1,34 @@
+# Round 2 (research/06-round2-preregistration.md). Backtest only. Parameters fixed before any run.
+# Firm settings and limits as in the founder's engine/config/pead.toml; fills by FrictionBroker.
+
+[firm]
+firm_daily_loss_limit = 6000.0
+fee_bps = 0.0
+slippage_bps = 10.0
+execution = "realistic"
+participation = 0.10
+impact_coef = 0.8
+
+# R0: the founder's PEAD book, params exactly as engine/config/pead.toml (the comparator).
+[strategy.r0-pead]
+path = "strategies.pead:PEAD"
+owner = "zachmb"
+stage = "backtest"
+params = { kind = "sue", long_only = true, hold_days = 60, dollars_per_name = 533, max_names = 150, min_price = 5, min_dollar_volume = 1e6, enter_at_open = true, hedge_symbol = "IWM", hedge_ratio = 0.8, hedge_band = 0.10 }
+limits = { max_position = 1000, max_order_qty = 1000, max_gross = 200000, daily_loss_limit = 3000, max_orders_per_min = 400 }
+
+# C5: opportunistic insider purchases (Cohen, Malloy and Pomorski 2012), one-month hold.
+[strategy.c5-insider-opp]
+path = "strategies.pead:PEAD"
+owner = "member"
+stage = "backtest"
+params = { kind = "insider_opp", long_only = true, long_q = 0.0, hold_days = 21, dollars_per_name = 533, max_names = 150, min_price = 5, min_dollar_volume = 1e6, enter_at_open = true, hedge_symbol = "IWM", hedge_ratio = 0.8, hedge_band = 0.10 }
+limits = { max_position = 1000, max_order_qty = 1000, max_gross = 200000, daily_loss_limit = 3000, max_orders_per_min = 400 }
+
+# C6: earnings announcement premium, enter a week before the expected date, hold 7 sessions.
+[strategy.c6-eap]
+path = "strategies.pead:PEAD"
+owner = "member"
+stage = "backtest"
+params = { kind = "eap", long_only = true, long_q = 0.0, hold_days = 7, dollars_per_name = 533, max_names = 150, min_price = 5, min_dollar_volume = 1e6, enter_at_open = true, hedge_symbol = "IWM", hedge_ratio = 0.8, hedge_band = 0.10 }
+limits = { max_position = 1000, max_order_qty = 1000, max_gross = 200000, daily_loss_limit = 3000, max_orders_per_min = 400 }

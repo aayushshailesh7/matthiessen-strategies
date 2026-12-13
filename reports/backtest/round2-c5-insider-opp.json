@@ -1,0 +1,130 @@
+{
+  "strategy": "c5-insider-opp",
+  "config": "config/round2.toml",
+  "start": "2014-01-02",
+  "end": "2026-12-11",
+  "capital": 80000.0,
+  "benchmark": null,
+  "trials_counted": 27,
+  "absolute": {
+    "full": {
+      "days": 3256,
+      "pnl": -3225.7274413631394,
+      "daily_mean": -0.9907025311311853,
+      "daily_std": 174.06018709055178,
+      "ann_return_on_capital": -0.003120712973063234,
+      "ann_vol_on_capital": 0.03453899761492315,
+      "sharpe": -0.09035331620958444,
+      "nw_t": -0.3590025810406217,
+      "max_drawdown": 11099.477379016505,
+      "max_drawdown_pct_capital": 0.1387434672377063
+    },
+    "in_sample": {
+      "days": 1763,
+      "pnl": -4386.169916218362,
+      "daily_mean": -2.4879012570722416,
+      "daily_std": 198.41932397664945,
+      "ann_return_on_capital": -0.007836888959777561,
+      "ann_vol_on_capital": 0.039372613991382754,
+      "sharpe": -0.19904416205367453,
+      "nw_t": -0.572278731001897,
+      "max_drawdown": 11099.477379016505,
+      "max_drawdown_pct_capital": 0.1387434672377063
+    },
+    "out_of_sample": {
+      "days": 1493,
+      "pnl": 1160.4424748552224,
+      "daily_mean": 0.7772555089452263,
+      "daily_std": 139.91800846301874,
+      "ann_return_on_capital": 0.002448354853177463,
+      "ann_vol_on_capital": 0.027764119074943375,
+      "sharpe": 0.08818413602710197,
+      "nw_t": 0.23226342685017803,
+      "max_drawdown": 3990.8157246685882,
+      "max_drawdown_pct_capital": 0.04988519655835735
+    }
+  },
+  "vs_benchmark": null,
+  "deflated_sharpe": 0.008717416677725631,
+  "avg_gross_exposure": 26541.97991894963,
+  "turnover_per_year": 8.660893417574082,
+  "fills": 8845,
+  "entries_approx": 4442,
+  "fills_per_day": 2.7165233415233416,
+  "traded_notional": 5940320.284568357,
+  "frictions": {
+    "spread_cost": 8906.448721100014,
+    "spread_cost_bps_of_traded": 14.993212982533963,
+    "borrow_fees": 1484.225238539683,
+    "fees_total": 1484.2252385396826,
+    "halt_cancels": 0,
+    "borrow_rejects": 0,
+    "capped_fills": 0
+  },
+  "participation_of_adv": {
+    "median": 2.5397291840055886e-05,
+    "p90": 0.0003071656612158179,
+    "max": 0.006676937310630939
+  },
+  "capacity_book_at_2pct_adv_p90": 5208915.58537796,
+  "risk_events": {
+    "loss_halts": 1,
+    "risk_rejections": 2
+  },
+  "by_year": {
+    "2014": {
+      "return_on_capital": -0.00604974222303526,
+      "excess_on_capital": -0.00604974222303526
+    },
+    "2015": {
+      "return_on_capital": -0.00592249395769234,
+      "excess_on_capital": -0.00592249395769234
+    },
+    "2016": {
+      "return_on_capital": 0.0017068466045852858,
+      "excess_on_capital": 0.0017068466045852858
+    },
+    "2017": {
+      "return_on_capital": -7.220804929822151e-05,
+      "excess_on_capital": -7.220804929822151e-05
+    },
+    "2018": {
+      "return_on_capital": -0.007462528422169134,
+      "excess_on_capital": -0.007462528422169134
+    },
+    "2019": {
+      "return_on_capital": 0.006604877048211852,
+      "excess_on_capital": 0.006604877048211852
+    },
+    "2020": {
+      "return_on_capital": -0.04363187495333171,
+      "excess_on_capital": -0.04363187495333171
+    },
+    "2021": {
+      "return_on_capital": 0.003844709920123546,
+      "excess_on_capital": 0.003844709920123546
+    },
+    "2022": {
+      "return_on_capital": -0.0011992627296120418,
+      "excess_on_capital": -0.0011992627296120418
+    },
+    "2023": {
+      "return_on_capital": 0.02353805756738091,
+      "excess_on_capital": 0.02353805756738091
+    },
+    "2024": {
+      "return_on_capital": -0.0175772091041639,
+      "excess_on_capital": -0.0175772091041639
+    },
+    "2025": {
+      "return_on_capital": 0.0018920394400503198,
+      "excess_on_capital": 0.0018920394400503198
+    },
+    "2026": {
+      "return_on_capital": 0.004007195841911448,
+      "excess_on_capital": 0.004007195841911448
+    }
+  },
+  "signal_sleeve": null,
+  "symbols_fed": 1963
+}
