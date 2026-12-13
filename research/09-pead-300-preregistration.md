@@ -30,3 +30,20 @@ remove this.
   Sharpe above R0's (0.82), max drawdown no larger than R0's (11.5% of capacity), NW t >= 2.
 - **Promotable by the firm's own bar:** additionally, deflated Sharpe at 30 trials >= 0.95.
 - **Worse or equal:** anything else; R0 stays as it is. No further breadth or size variants.
+
+## Result (run once, 2026-12-13): does not improve R0
+
+Output `reports/backtest/round2-t1-pead-300.json`, scored in `reports/backtest/t1-verdict.json`.
+
+| | Sharpe | in-sample | out-of-sample | NW t | return/yr | vol | max DD | deflated Sharpe |
+|---|---|---|---|---|---|---|---|---|
+| R0 (150 x $533) | **0.82** | 0.84 | 0.82 | 3.01 | **5.2%** | 6.3% | **11.5%** | 0.82 (27) |
+| T1 (300 x $267) | 0.78 | 0.65 | **0.90** | 2.83 | 3.9% | 5.1% | 12.1% | 0.76 (30) |
+
+The criteria need Sharpe +0.10 over the full period and a drawdown no larger: both fail, so T1
+does not improve R0 and R0 stays as it is. Correlation of daily P&L with R0: 0.83.
+
+Observed, not claimed: T1 was steadier in the weak recent years (yearly Sharpe 2023/2025/2026:
+0.19, -0.07, 0.42 against R0's -0.28, -0.30, -0.41), because the extra, weaker surprises
+dilute the stronger ones. That is a reason for the founder to watch breadth in paper, not
+evidence: it is one look at three years, after the fact.

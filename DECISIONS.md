@@ -242,3 +242,9 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   them and makes a lucky "winner" more likely, so the member and the record stop the search
   here. Next steps that could change the answer need new information, not new tries: better data
   (delisted companies, which costs money: ask first) or the paper runs' real fills.
+
+## D-021 (2026-12-13) T1, the firm's PEAD book at 300 names: no improvement
+- Pre-registered (`research/09-pead-300-preregistration.md`): R0 unchanged except 300 x $267.
+  Run once. Sharpe 0.78 against R0's 0.82, drawdown 12.1% against 11.5%: fails the
+  improvement rule. Out of sample it was better (0.90 against 0.82) and steadier since 2023,
+  noted for the founder but not counted as a win. 30 trials counted.
