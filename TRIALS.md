@@ -1,0 +1,57 @@
+# Trials (every run, failures included)
+
+All numbers below are what the code printed; the JSON outputs are in `reports/backtest/`.
+Data: Yahoo daily bars (research only; current tickers, so survivorship flatters long books)
+and SEC EDGAR / SEC insider data sets. Fills: `mtcx.friction.FrictionBroker` (tiered half
+spreads 10-100 bps by liquidity, 2% of ADV and 10% of bar volume caps, halts, borrow).
+Setup: `PYTHONPATH=engine:. python -m mtcx.backtest --prices DATA/prices --signals SIGNALS ...`
+
+## Round 1 ($20,000 book, 2016-01-04 to 2026-12-11; IS 2016-2020, OOS 2021+) — 4 trials
+
+Command: `make backtest` (config/research.toml, `--start 2016-01-01 --trials 4`).
+
+| # | run | params (config/research.toml) | OOS Sharpe (excess) | OOS NW t | max DD | deflated Sharpe | verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | c1-below-cash vs XBI | below_cash <= 1.0, $1,000 x 20 | 0.10 | 0.21 | $18,521 | 0.33 | fail |
+| 2 | c2-micro-pead vs IWC | sue_band top 20%, hold 60, $500 x 40 | 0.31 | 0.90 | $9,556 | 0.65 | fail (narrow) |
+| 3 | c3-dilution-short | short after offering | 0.33 (absolute) | 0.80 | $10,705 | 0.08 | fail; at 75% borrow -0.38 |
+| 4 | c4-micro-overreaction vs IWC | buy crashes | -1.05 | -2.25 | $25,881 | 0.00 | dead |
+
+Not trials: C3 borrow-75% stress (pre-registered stress); diagnostic reruns with `--ledger`
+(identical numbers); C2 at $250 a name (`reports/backtest/c2-micro-pead-250.json`, a sizing
+baseline: OOS excess Sharpe 0.37, deflated 0.68).
+
+## Construction checks (not new signals)
+
+| run | command / script | result |
+|---|---|---|
+| C2 vs holding SPY | `scripts/vs_spy.py` | C2 $250 alone 7.0%/yr OOS vs SPY 12.8%; with idle cash in SPY 14.2%/yr, gap t 0.38 |
+| C2 + SPY book | `-s c2-pead-spy --config config/paper.toml --benchmark SPY --trials 5` | +0.9%/yr over SPY OOS (t 0.26); C2 sleeve identical to C2 alone |
+
+## Round 2 (hedged books, 150 x $533 + short IWM 0.8x, 2014-01-02 to 2026-12-11) — trials 24-28
+
+Command: `python -m mtcx.backtest --config config/round2.toml -s <run> --start 2014-01-01
+--capital 80000 --trials 27` (28 for C7); scored by `scripts/round2_judge.py`.
+
+| # | run | Sharpe | IS | OOS | NW t | return/yr | max DD | deflated | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| R0 | r0-pead (founder's book) | **0.82** | 0.84 | 0.82 | 3.01 | 5.2% | 11.5% | 0.82 | comparator (his own run: 0.85, 12.4%) |
+| 24 | c5-insider-opp | -0.09 | -0.20 | 0.09 | -0.36 | -0.3% | 13.9% | 0.01 | dead |
+| 25 | c6-eap | -0.69 | -0.29 | -1.03 | -2.53 | -4.8% | 65.0% | 0.00 | dead (28x turnover) |
+| 26 | R0+C5 | 0.61 | | 0.75 | 2.33 | | 19.9% | | worse than R0 |
+| 27 | R0+C6 | 0.04 | | -0.23 | 0.16 | | 32.8% | | worse than R0 |
+| 28 | c7-c2-hedged | -0.40 | -0.22 | -0.55 | -1.40 | -2.6% | 45.9% | 0.00 | dead (costs > edge) |
+
+## Trial 29: C8 turn of the month (`scripts/tom_test.py`)
+
+Judged 2006-2026: window minus other days +0.4 bps/day, t 0.12; Sharpe 0.21 vs SPY 0.54;
+deflated 0.13. In 1993-2005 (the published samples) it was +8.9 bps/day, t 1.84. Dead.
+
+## Trial 30: T1, R0 with 300 x $267
+
+Sharpe 0.78 (R0 0.82), OOS 0.90 (R0 0.82), t 2.83, 3.9%/yr, max DD 12.1% (R0 11.5%),
+deflated 0.76. Fails the improvement rule. Steadier since 2023 (noted, not claimed).
+
+## Paper
+
+C2 + SPY (`config/paper-runs.toml`), first session 2026-12-14; blocked until Alpaca keys work.

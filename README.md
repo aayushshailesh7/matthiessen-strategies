@@ -8,6 +8,8 @@ places orders with a broker or can switch to live trading.
 |---|---|
 | [MEMO.md](MEMO.md) | thesis, results, capacity, failure modes, what must be true before live review |
 | [REPORT.md](REPORT.md) | backtest comparison of the four candidates after costs, data limits, IEX volume |
+| [HYPOTHESES.md](HYPOTHESES.md) | every idea's pre-registration, with status |
+| [TRIALS.md](TRIALS.md) | every run with its command and numbers, failures included |
 | [PAPER.md](PAPER.md) | paper-trading success criteria (written before any paper result) |
 | [DEPLOY.md](DEPLOY.md) | install on a Mac mini, run paper unattended, stop everything, pre-live checks |
 | [DECISIONS.md](DECISIONS.md) | every decision, in order |
