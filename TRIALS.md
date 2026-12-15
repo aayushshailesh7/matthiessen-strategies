@@ -67,6 +67,13 @@ but holdings minus equal-weight CEFs only +2.4%/yr (t 1.93). Hedged Sharpe -0.25
 Dead. The CEF edge is fast: catching it costs more than it pays at the framework's cost tiers.
 Next step, if any: measure real CEF spreads from quotes (new trial).
 
+## Trial 33: C11 FDA 510(k) clearance drift (`scripts/fda_test.py`)
+
+558 eligible clearances of small listed device makers, 2010-2026. Entered 30 days after the
+decision, held 60 days, IHI-hedged. Held minus matched universe -4.9%/yr, t -1.05; hedged Sharpe
+-0.05. Dead. Diagnostic: +1.9% in the first week after the decision (t 2.5), no drift after:
+priced at the company's press release, before FDA posts it.
+
 ## Paper
 
 C2 + SPY (`config/paper-runs.toml`), first session 2026-12-14; blocked until Alpaca keys work.

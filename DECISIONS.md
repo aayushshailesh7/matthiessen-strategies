@@ -283,3 +283,8 @@ One entry per decision, newest last. Each says what was decided, why, and what w
 - The member picked FDA 510(k) clearances instead: free, no account, history back decades. It is
   pre-registered as C11 before any data, trial 33. aact.ctti-clinicaltrials.org was added to the
   network allowlist (free), for later.
+- **C11 result: dead.** Small device makers gain about 2% in the week of a clearance (company
+  press releases), then do not drift; from day 30 the held stocks lagged their peers (t -1.05).
+  33 trials are now counted. Of the free-data ideas on the member's list, the trial-registry
+  diffing (needs AACT or months of forward snapshots) and federal contract awards (USAspending)
+  remain untested.

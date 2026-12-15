@@ -1,0 +1,251 @@
+{
+  "spec": "research/12-fda-510k-preregistration.md",
+  "trials": 33,
+  "cost_multiplier": 2.0,
+  "matched_applicants": 244,
+  "tickers_with_prices": 156,
+  "events_matched": 3861,
+  "events_eligible_2010_on": 558,
+  "positions_taken": 400,
+  "skipped_book_full": 0,
+  "avg_positions_held": 5.5624120131393715,
+  "costs_paid_pct_equity_per_year": 0.02030082591742793,
+  "annual_turnover_x_equity": 3.292383115935558,
+  "car_minus_universe_from_decision_day": {
+    "-5": {
+      "mean": -0.002815023614810691,
+      "n": 558,
+      "t": -2.4871526347535156
+    },
+    "-1": {
+      "mean": -0.0017957730778223055,
+      "n": 558,
+      "t": -0.6339032353749823
+    },
+    "0": {
+      "mean": -8.085526895006179e-05,
+      "n": 558,
+      "t": -0.02582078916828843
+    },
+    "5": {
+      "mean": 0.01852097307577957,
+      "n": 558,
+      "t": 2.5303215602052003
+    },
+    "10": {
+      "mean": 0.014225301946030139,
+      "n": 558,
+      "t": 1.8552322421877798
+    },
+    "21": {
+      "mean": 0.011309634368819875,
+      "n": 558,
+      "t": 1.3801779519249442
+    },
+    "30": {
+      "mean": 0.008344238206102543,
+      "n": 558,
+      "t": 0.9610878176425408
+    },
+    "42": {
+      "mean": 0.008718566798858572,
+      "n": 556,
+      "t": 0.9534322964658889
+    },
+    "60": {
+      "mean": 0.014963691959366565,
+      "n": 551,
+      "t": 1.4081193990668641
+    },
+    "90": {
+      "mean": 0.004541192184834115,
+      "n": 543,
+      "t": 0.35125304789488365
+    }
+  },
+  "periods": {
+    "2010-2026 (full)": {
+      "hedged_book": {
+        "days": 4262,
+        "cagr": -0.005402351151653884,
+        "sharpe_excess": -0.09902871964507431,
+        "vol": 0.12626865174784285,
+        "max_dd": 0.49848848418172675,
+        "nw_t_excess": -0.42881719998295753
+      },
+      "long_only_unhedged": {
+        "days": 4262,
+        "cagr": 0.030075760308378774,
+        "sharpe_excess": 0.1714843266635889,
+        "vol": 0.1549308397412351,
+        "max_dd": 0.45148018168565496,
+        "nw_t_excess": 0.723637558908066
+      },
+      "held_minus_universe": {
+        "ann_mean": -0.04895535170650471,
+        "nw_t": -1.046593194447226
+      }
+    },
+    "2010-2017 (in-sample)": {
+      "hedged_book": {
+        "days": 2012,
+        "cagr": -0.034321820793359215,
+        "sharpe_excess": -0.8224921030106459,
+        "vol": 0.04370877478539282,
+        "max_dd": 0.29335954343212567,
+        "nw_t_excess": -2.4439626381245776
+      },
+      "long_only_unhedged": {
+        "days": 2012,
+        "cagr": 0.0034672817236622855,
+        "sharpe_excess": 0.054446682431486385,
+        "vol": 0.05444429631964012,
+        "max_dd": 0.1306194687098282,
+        "nw_t_excess": 0.16238765644036326
+      },
+      "held_minus_universe": {
+        "ann_mean": -0.11745998962283216,
+        "nw_t": -1.8090378704715442
+      }
+    },
+    "2018-2026 (out-of-sample)": {
+      "hedged_book": {
+        "days": 2250,
+        "cagr": 0.02119080379551974,
+        "sharpe_excess": 0.050159400083402576,
+        "vol": 0.1687711964012328,
+        "max_dd": 0.3906017565411515,
+        "nw_t_excess": 0.15580266507184082
+      },
+      "long_only_unhedged": {
+        "days": 2250,
+        "cagr": 0.0544666609110811,
+        "sharpe_excess": 0.23041065745819853,
+        "vol": 0.2069019460561552,
+        "max_dd": 0.4514801816856536,
+        "nw_t_excess": 0.6995574962005973
+      },
+      "held_minus_universe": {
+        "ann_mean": 0.01230301784356231,
+        "nw_t": 0.18134571494951499
+      }
+    },
+    "2014-2026 (R0 window)": {
+      "hedged_book": {
+        "days": 3257,
+        "cagr": -0.0014292830291177117,
+        "sharpe_excess": -0.07427271690294737,
+        "vol": 0.14326998761522258,
+        "max_dd": 0.4517916947642,
+        "nw_t_excess": -0.27950384909774406
+      },
+      "long_only_unhedged": {
+        "days": 3257,
+        "cagr": 0.03572635648207734,
+        "sharpe_excess": 0.17674124350393672,
+        "vol": 0.1756922813887373,
+        "max_dd": 0.4514801816856534,
+        "nw_t_excess": 0.6493016681144489
+      },
+      "held_minus_universe": {
+        "ann_mean": -0.0224167093211646,
+        "nw_t": -0.41321340145134294
+      }
+    }
+  },
+  "deflated_sharpe": 0.005930245167424519,
+  "by_year": {
+    "2010": {
+      "hedged": -0.003,
+      "long_only": -0.0032,
+      "held_minus_universe": -0.1144
+    },
+    "2011": {
+      "hedged": -0.012,
+      "long_only": -0.0044,
+      "held_minus_universe": -0.0246
+    },
+    "2012": {
+      "hedged": -0.0405,
+      "long_only": 0.0025,
+      "held_minus_universe": -0.1638
+    },
+    "2013": {
+      "hedged": -0.0165,
+      "long_only": 0.054,
+      "held_minus_universe": -0.2356
+    },
+    "2014": {
+      "hedged": -0.0548,
+      "long_only": -0.0134,
+      "held_minus_universe": -0.1407
+    },
+    "2015": {
+      "hedged": -0.0656,
+      "long_only": -0.0285,
+      "held_minus_universe": -0.1078
+    },
+    "2016": {
+      "hedged": -0.0582,
+      "long_only": -0.0499,
+      "held_minus_universe": -0.0835
+    },
+    "2017": {
+      "hedged": -0.0212,
+      "long_only": 0.0765,
+      "held_minus_universe": -0.0675
+    },
+    "2018": {
+      "hedged": -0.0924,
+      "long_only": -0.0614,
+      "held_minus_universe": -0.3373
+    },
+    "2019": {
+      "hedged": -0.0281,
+      "long_only": 0.1596,
+      "held_minus_universe": 0.1034
+    },
+    "2020": {
+      "hedged": 0.1079,
+      "long_only": 0.2464,
+      "held_minus_universe": -0.0077
+    },
+    "2021": {
+      "hedged": -0.2043,
+      "long_only": -0.155,
+      "held_minus_universe": -0.0429
+    },
+    "2022": {
+      "hedged": 0.0587,
+      "long_only": -0.0675,
+      "held_minus_universe": 0.2241
+    },
+    "2023": {
+      "hedged": 0.0891,
+      "long_only": 0.1584,
+      "held_minus_universe": -0.0177
+    },
+    "2024": {
+      "hedged": -0.0013,
+      "long_only": 0.0668,
+      "held_minus_universe": -0.0798
+    },
+    "2025": {
+      "hedged": -0.0293,
+      "long_only": -0.0257,
+      "held_minus_universe": -0.0593
+    },
+    "2026": {
+      "hedged": 0.3874,
+      "long_only": 0.2475,
+      "held_minus_universe": 0.3269
+    }
+  },
+  "verdict": {
+    "W1_signal_real": false,
+    "W2_tradable_book": false,
+    "W3_deflated_sharpe": false,
+    "pass": false,
+    "dead": true
+  }
+}

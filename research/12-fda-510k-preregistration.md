@@ -99,3 +99,41 @@ be a plausible success. Zero is just as plausible.
 ## 7. Trials counted
 
 33.
+
+## Result (run once, 2026-12-15): dead
+
+`scripts/fda_test.py`; output in `reports/backtest/c11-fda-510k.json` (stress test in
+`c11-fda-510k-cost2x.json`).
+
+**Coverage:**
+- 58,551 FDA decisions, 2008-2026.
+- 244 applicant names matched exactly to 156 listed companies with prices: 3,861 clearances.
+- 558 of those passed the small-company and "at most 5 a year" filters from 2010 on; 400 became
+  positions.
+- On average the book held 5.6 names; it was never full. Costs were 0.9% a year.
+- Some exact-name matches are wrong (an old "Lucid, Inc." against today's Lucid Group, Blackstone
+  Medical against Blackstone). The price and volume filters drop those: Lucid Group has no prices
+  before 2020, and Blackstone trades far over $20M a day.
+
+| | 2010-2026 | 2010-2017 (IS) | 2018-2026 (OOS) | 2014-2026 |
+|---|---|---|---|---|
+| Held positions minus matched universe, before costs | -4.9%/yr, t -1.05 | -11.7%, t -1.81 | +1.2%, t 0.18 | -2.2%, t -0.41 |
+| **Hedged book after costs, Sharpe** | **-0.05** | -0.70 | 0.11 | -0.02 |
+| Long-only book after costs, Sharpe | 0.23 | 0.15 | 0.29 | 0.23 |
+
+W1, W2 and W3 all fail; the deflated Sharpe at 33 trials is 0.01. **Dead** (W1's t is under 1.5).
+
+**Where the move is** (diagnostic: return minus the matched universe, added up from trading day
+-5, for the 558 eligible clearances):
+
+| trading day from decision | -1 | 0 | +5 | +10 | +21 | +42 | +60 | +90 |
+|---|---|---|---|---|---|---|---|---|
+| cumulative excess | -0.2% | 0.0% | **+1.9%** (t 2.53) | +1.4% | +1.1% | +0.9% | +1.5% | +0.5% |
+
+- Small device makers do gain on a clearance, about 2% in the first week. That is when
+  companies issue their press releases.
+- Then there is no drift: the gain fades back towards zero by day 90.
+- The market is not slow here. The news is priced within days, before FDA's own database shows
+  it.
+- So watching openFDA in real time would not help either: the company's announcement beats it.
+- The idea's premise ("before sell-side analysts cover the catalyst") does not hold for 510(k)s.
