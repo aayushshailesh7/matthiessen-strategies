@@ -52,6 +52,14 @@ deflated 0.13. In 1993-2005 (the published samples) it was +8.9 bps/day, t 1.84.
 Sharpe 0.78 (R0 0.82), OOS 0.90 (R0 0.82), t 2.83, 3.9%/yr, max DD 12.1% (R0 11.5%),
 deflated 0.76. Fails the improvement rule. Steadier since 2023 (noted, not claimed).
 
+## Trial 31: C9 closed-end fund discounts (`scripts/cef_test.py`)
+
+273 CEFs with Yahoo NAVs, 20 lowest discount z-scores (z <= -1), rebuilt weekly, ETF-hedged.
+Basket minus equal-weight CEFs before costs +9.1%/yr, t 6.47 (OOS +10.7%, t 5.28): the signal
+is real. Hedged book after costs Sharpe -1.14: 34x turnover a year at ~42 bps = 14.3%/yr of
+costs. Dead. First run had a bug (costs not in returns), fixed before judging; see
+research/10-cef-discount-preregistration.md.
+
 ## Paper
 
 C2 + SPY (`config/paper-runs.toml`), first session 2026-12-14; blocked until Alpaca keys work.

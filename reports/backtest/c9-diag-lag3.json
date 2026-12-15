@@ -1,0 +1,235 @@
+{
+  "spec": "research/10-cef-discount-preregistration.md",
+  "cost_multiplier": 1.0,
+  "lag": 3,
+  "clip": 0.0,
+  "universe": {
+    "candidates": 399,
+    "funds_with_price_and_nav": 273,
+    "skipped": {
+      "no_price": 0,
+      "not_equity": 1,
+      "no_nav": 125
+    }
+  },
+  "avg_funds_held": 15.955399061032864,
+  "rebalances": 852,
+  "costs_paid_pct_equity_per_year": 0.14270151807681236,
+  "annual_turnover_x_equity": 33.78514679748084,
+  "hedge_betas_last": {
+    "day": "2026-12-08",
+    "SPY": 0.0,
+    "EFA": 0.033,
+    "IEF": 0.0,
+    "HYG": 0.104,
+    "MUB": 2.048
+  },
+  "hedge_beta_avg": {
+    "SPY": 0.27159389671361506,
+    "EFA": 0.15742018779342726,
+    "IEF": 0.1274988262910798,
+    "HYG": 0.24897652582159624,
+    "MUB": 0.3307523474178404
+  },
+  "periods": {
+    "2010-2026 (full)": {
+      "hedged_book": {
+        "days": 4262,
+        "cagr": -0.09735783257551833,
+        "sharpe_excess": -1.56498273143411,
+        "vol": 0.07333227372458138,
+        "max_dd": 0.8282453005929344,
+        "nw_t_excess": -7.053864986764771
+      },
+      "long_only_unhedged": {
+        "days": 4262,
+        "cagr": -0.038209795480128594,
+        "sharpe_excess": -0.3837346660687651,
+        "vol": 0.12133660783178134,
+        "max_dd": 0.665243689808142,
+        "nw_t_excess": -1.4656041111413625
+      },
+      "basket_minus_universe": {
+        "ann_mean": 0.052804725325201446,
+        "nw_t": 3.9325778414441523
+      },
+      "decile_spread": {
+        "ann_mean": 0.17318005651021257,
+        "nw_t": 7.91437007269368
+      }
+    },
+    "2010-2017 (in-sample)": {
+      "hedged_book": {
+        "days": 2012,
+        "cagr": -0.10226897610254249,
+        "sharpe_excess": -1.8567190444332489,
+        "vol": 0.05824799224218536,
+        "max_dd": 0.5868376805644817,
+        "nw_t_excess": -5.300490899934326
+      },
+      "long_only_unhedged": {
+        "days": 2012,
+        "cagr": -0.05113707074664464,
+        "sharpe_excess": -0.5189264797743083,
+        "vol": 0.09603953144616786,
+        "max_dd": 0.41875164908247864,
+        "nw_t_excess": -1.385608430391093
+      },
+      "basket_minus_universe": {
+        "ann_mean": 0.02743161686682228,
+        "nw_t": 1.4680581756234394
+      },
+      "decile_spread": {
+        "ann_mean": 0.12154548594670028,
+        "nw_t": 3.9574016417857996
+      }
+    },
+    "2018-2026 (out-of-sample)": {
+      "hedged_book": {
+        "days": 2250,
+        "cagr": -0.09294342887851903,
+        "sharpe_excess": -1.4270323348685756,
+        "vol": 0.08457062809791704,
+        "max_dd": 0.5865773823114124,
+        "nw_t_excess": -4.635756055283366
+      },
+      "long_only_unhedged": {
+        "days": 2250,
+        "cagr": -0.026500848493206997,
+        "sharpe_excess": -0.31133136158315744,
+        "vol": 0.14013596564435965,
+        "max_dd": 0.45408582087231353,
+        "nw_t_excess": -0.8474800732194494
+      },
+      "basket_minus_universe": {
+        "ann_mean": 0.07549392275553873,
+        "nw_t": 3.8632820114027235
+      },
+      "decile_spread": {
+        "ann_mean": 0.2193528369430066,
+        "nw_t": 7.068473250617873
+      }
+    },
+    "2014-2026 (R0 window)": {
+      "hedged_book": {
+        "days": 3257,
+        "cagr": -0.0993436242887551,
+        "sharpe_excess": -1.6061858770257726,
+        "vol": 0.0754743409422795,
+        "max_dd": 0.752121187513206,
+        "nw_t_excess": -6.221056740690851
+      },
+      "long_only_unhedged": {
+        "days": 3257,
+        "cagr": -0.0424206040898506,
+        "sharpe_excess": -0.4400468105285193,
+        "vol": 0.1248020740704773,
+        "max_dd": 0.6271870032767974,
+        "nw_t_excess": -1.4264977491841535
+      },
+      "basket_minus_universe": {
+        "ann_mean": 0.05130755520036277,
+        "nw_t": 3.3458160071505803
+      },
+      "decile_spread": {
+        "ann_mean": 0.17762473812453622,
+        "nw_t": 7.0937994999137715
+      }
+    }
+  },
+  "deflated_sharpe_31": 6.309841538154615e-12,
+  "by_year": {
+    "2010": {
+      "hedged": -0.0085,
+      "long_only": 0.0354,
+      "basket_minus_universe": 0.108
+    },
+    "2011": {
+      "hedged": -0.1312,
+      "long_only": -0.0818,
+      "basket_minus_universe": 0.0321
+    },
+    "2012": {
+      "hedged": -0.0413,
+      "long_only": 0.075,
+      "basket_minus_universe": 0.0599
+    },
+    "2013": {
+      "hedged": -0.172,
+      "long_only": -0.1135,
+      "basket_minus_universe": 0.0299
+    },
+    "2014": {
+      "hedged": -0.092,
+      "long_only": -0.018,
+      "basket_minus_universe": 0.0471
+    },
+    "2015": {
+      "hedged": -0.1692,
+      "long_only": -0.165,
+      "basket_minus_universe": 0.0226
+    },
+    "2016": {
+      "hedged": -0.1389,
+      "long_only": -0.1218,
+      "basket_minus_universe": -0.0929
+    },
+    "2017": {
+      "hedged": -0.0487,
+      "long_only": 0.0079,
+      "basket_minus_universe": 0.0124
+    },
+    "2018": {
+      "hedged": -0.2247,
+      "long_only": -0.2497,
+      "basket_minus_universe": 0.0019
+    },
+    "2019": {
+      "hedged": -0.0339,
+      "long_only": 0.1584,
+      "basket_minus_universe": 0.0249
+    },
+    "2020": {
+      "hedged": -0.1058,
+      "long_only": 0.0279,
+      "basket_minus_universe": 0.1136
+    },
+    "2021": {
+      "hedged": -0.0128,
+      "long_only": 0.041,
+      "basket_minus_universe": 0.0607
+    },
+    "2022": {
+      "hedged": -0.128,
+      "long_only": -0.1997,
+      "basket_minus_universe": 0.1844
+    },
+    "2023": {
+      "hedged": -0.1483,
+      "long_only": -0.0118,
+      "basket_minus_universe": 0.0624
+    },
+    "2024": {
+      "hedged": 0.0041,
+      "long_only": 0.0964,
+      "basket_minus_universe": 0.0978
+    },
+    "2025": {
+      "hedged": -0.0502,
+      "long_only": 0.0699,
+      "basket_minus_universe": 0.0401
+    },
+    "2026": {
+      "hedged": -0.1062,
+      "long_only": -0.088,
+      "basket_minus_universe": 0.0881
+    }
+  },
+  "verdict": {
+    "W1_signal_real": true,
+    "W2_tradable_book": false,
+    "W3_deflated_sharpe": false,
+    "pass": false,
+    "dead": true
+  }
+}

@@ -125,3 +125,51 @@ distribution cuts), and nobody large enough who can absorb it.
 - Lee, C., Shleifer, A. and Thaler, R. (1991). Investor sentiment and the closed-end fund puzzle. *Journal of Finance* 46.
 - Pontiff, J. (1995). Closed-end fund premia and returns: implications for financial market equilibrium. *Journal of Financial Economics* 37.
 - Cherkes, M., Sagi, J. and Stanton, R. (2009). A liquidity-based theory of closed-end funds. *Review of Financial Studies* 22.
+
+## Result (run 2026-12-15): dead, but the signal is real
+
+`scripts/cef_test.py`; output in `reports/backtest/c9-cef-discount.json`, stress test in
+`c9-cef-discount-cost2x.json`, data checks in `c9-diag-*.json`.
+
+**Universe:** 399 listed N-CSR filers. 273 have both prices and an `X<ticker>X` NAV history; 125
+have no NAV under that symbol (ADX, for example) and 1 is not `EQUITY`. On average the book held
+16 funds.
+
+**A bug, caught and fixed before judging.** In the script's first run, trading costs came out
+of the account balance but not out of the daily returns, so the book's figures were before
+costs. The doubled-cost stress test exposed it: it changed nothing. The fix, and a test that
+fails without it (`tests/test_cef.py::test_costs_come_out_of_returns`), are in the same commit
+as this result. The signal criterion (W1) is before costs by definition and did not change. The
+numbers below are after the fix.
+
+| | 2010-2026 | 2010-2017 (IS) | 2018-2026 (OOS) | 2014-2026 |
+|---|---|---|---|---|
+| Long basket minus equal-weight CEFs, before costs (NW t) | +9.1%/yr (6.47) | +7.3% (3.88) | +10.7% (5.28) | +8.6% (5.34) |
+| Cheapest-z tenth minus richest-z tenth (NW t) | +26.7%/yr (11.4) | +21.2% (6.61) | +31.6% (9.63) | +26.2% (9.87) |
+| **Hedged book after costs, Sharpe** | **-1.14** | -1.23 | -1.11 | -1.24 |
+| Long-only book after costs, Sharpe | -0.12 | -0.14 | -0.11 | -0.20 |
+
+- **W1 passes:** t 6.47, and the out-of-sample mean is positive.
+- **W2 and W3 fail:** the hedged Sharpe is negative and the deflated Sharpe is 0.00.
+- **Dead:** the hedged book's Sharpe is under 0.3.
+
+**Why it failed:**
+- The rule rebuilds the whole book every week, so it trades 34 times its capital a year.
+- The cheapest funds are the thinnest, so the average cost is about 42 bps per trade.
+- That comes to 14.3% of the book a year in costs, against a gross edge of about 9%.
+- With costs doubled, the book loses 19% a year.
+
+**The signal is not a data artifact** (diagnostics, not judged):
+
+| check | basket minus universe, 2010-2026 |
+|---|---|
+| as pre-registered (trade 1 close after the signal) | +9.1%/yr, t 6.47 |
+| trade 2 closes after | +6.9%, t 5.02 |
+| trade 3 closes after | +5.3%, t 3.93 |
+| each fund's daily return clipped at +-10% | +8.7%, t 6.59 |
+
+Clipping removes bad prints and the effect survives it. Delay slows the effect, but it lasts
+beyond the first days. The conclusion: the effect is real and large before costs. This rule pays
+for turnover it does not need. That is a new hypothesis (C10,
+research/11-cef-discount-slow-preregistration.md), counted as trial 32. It is not a re-tune of
+C9: C9 stays dead.

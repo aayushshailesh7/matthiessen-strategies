@@ -99,6 +99,10 @@ def main(argv=None):
     p.add_argument("--candidates", required=True, type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--cost-mult", type=float, default=1.0)
+    # data-integrity diagnostics only (not judged): trade `lag` closes after the signal (1 = pre-registered),
+    # and clip each fund's daily return (0 = off, pre-registered)
+    p.add_argument("--lag", type=int, default=1)
+    p.add_argument("--clip", type=float, default=0.0)
     a = p.parse_args(argv)
 
     spy = load(a.raw, "SPY")
@@ -175,6 +179,8 @@ def main(argv=None):
         ADJF[m, t] = ADJF[m, t - 1]
     RET = np.zeros((N, T))
     RET[:, 1:] = np.nan_to_num(ADJF[:, 1:] / ADJF[:, :-1] - 1)
+    if a.clip > 0:
+        RET = np.clip(RET, -a.clip, a.clip)
     ETF_RET = {e: np.nan_to_num(np.r_[0.0, etf_adj[e][1:] / etf_adj[e][:-1] - 1]) for e in ETFS}
 
     def med_dv(t):
@@ -250,6 +256,7 @@ def main(argv=None):
                 hedge[e] *= 1 + ETF_RET[e][t]
             prev = equity
             equity += pnl
+            book_pnl_today = pnl
             book.append(pnl / prev)
             long_only.append(lo_pnl / prev)
             rfs.append(rf[t])
@@ -263,7 +270,7 @@ def main(argv=None):
                 dec_spread.append(RET[bot, t].mean() - RET[top, t].mean() if bot.any() and top.any() else 0.0)
             else:
                 ew_univ.append(0.0); basket.append(0.0); dec_spread.append(0.0)
-        if pending is not None:                # trade at this close
+        if pending is not None and t >= pending_at:   # trade at this close
             sel, betas, mdv_sig, diag = pending
             cur_sel, cur_elig, cur_dec = diag        # diagnostics switch on the same close the book trades
             target = np.zeros(N)
@@ -273,10 +280,15 @@ def main(argv=None):
             trade = np.abs(target - pos)
             c = float(trade @ spread)
             new_h = {e: betas[e] * target.sum() for e in ETFS}
+            c_cef = c
             c += sum(abs(new_h[e] - hedge[e]) for e in ETFS) * 0.0001
+            if book:                           # costs are paid at this close: they come out of today's return
+                prev = equity - book_pnl_today
+                book[-1] -= c / prev
+                long_only[-1] -= c_cef / prev
             equity -= c
-            costs_paid += c
-            turnover += trade.sum()
+            costs_paid += c / equity
+            turnover += trade.sum() / equity
             pos, hedge = target, new_h
             held_counts.append(int(len(sel)))
             hedge_hist.append({"day": days[t], **{e: round(betas[e], 3) for e in ETFS}})
@@ -293,16 +305,18 @@ def main(argv=None):
             bot = np.zeros(N, bool); bot[srt[:k]] = True
             top = np.zeros(N, bool); top[srt[-k:]] = True
             pending = (sel, betas, mdv, (sel_mask, elig.copy(), (bot, top)))
+            pending_at = t + a.lag
 
     book, rfs, long_only = np.array(book), np.array(rfs), np.array(long_only)
     spread = np.array(basket) - np.array(ew_univ)
     dec_spread = np.array(dec_spread)
     bd = np.array(book_days)
     res = {"spec": "research/10-cef-discount-preregistration.md", "cost_multiplier": a.cost_mult,
+           "lag": a.lag, "clip": a.clip,
            "universe": {"candidates": len(tickers), "funds_with_price_and_nav": N, "skipped": skipped},
            "avg_funds_held": float(np.mean(held_counts)), "rebalances": len(held_counts),
-           "costs_paid_pct_capital_per_year": costs_paid / CAPITAL / (len(book) / 252),
-           "annual_turnover_x_capital": turnover / CAPITAL / (len(book) / 252),
+           "costs_paid_pct_equity_per_year": costs_paid / (len(book) / 252),
+           "annual_turnover_x_equity": turnover / (len(book) / 252),
            "hedge_betas_last": hedge_hist[-1] if hedge_hist else None,
            "hedge_beta_avg": {e: float(np.mean([h[e] for h in hedge_hist])) for e in ETFS},
            "periods": {}}

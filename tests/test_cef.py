@@ -85,9 +85,27 @@ class CEFTest(unittest.TestCase):
         self.assertEqual(r["universe"]["funds_with_price_and_nav"], 40)
         self.assertGreater(full["basket_minus_universe"]["nw_t"], 2)
         self.assertGreater(r["avg_funds_held"], 0)
-        self.assertGreater(r["costs_paid_pct_capital_per_year"], 0)
+        self.assertGreater(r["costs_paid_pct_equity_per_year"], 0)
         # the hedge should pick up the market exposure the NAVs were built with (0.8 spread over 5 ETFs)
         self.assertGreater(sum(r["hedge_beta_avg"].values()), 0.4)
+
+    def test_costs_come_out_of_returns(self):
+        cheap = self.run_main(planted=True)
+        r2 = self._run_with(["--cost-mult", "3"])
+        full1, full3 = cheap["periods"]["2010-2026 (full)"]["hedged_book"], r2["periods"]["2010-2026 (full)"]["hedged_book"]
+        drag = cheap["costs_paid_pct_equity_per_year"] * 2          # extra cost of going from 1x to 3x
+        self.assertAlmostEqual(full1["cagr"] - full3["cagr"], drag, delta=drag * 0.25)
+
+    def _run_with(self, extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "raw"
+            raw.mkdir()
+            names = _build(raw, True)
+            (Path(tmp) / "c.txt").write_text("\n".join(names))
+            out = Path(tmp) / "out.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                cef_test.main(["--raw", str(raw), "--candidates", str(Path(tmp) / "c.txt"), "--out", str(out)] + extra)
+            return json.loads(out.read_text())
 
     def test_no_effect_finds_nothing_much(self):
         r = self.run_main(planted=False)
