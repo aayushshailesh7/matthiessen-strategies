@@ -22,8 +22,9 @@ positive after realistic costs, out-of-sample untouched until the final test.
 | T1 | R0 with 300 names x $267 (its cap is full on 75% of days) | research/09-pead-300-preregistration.md | improvement rule vs R0, 30 trials | no improvement |
 | C9 | Closed-end fund discounts that widen past their own 1-year norm revert: retail sells, big funds can't absorb it | research/10-cef-discount-preregistration.md | W1-W3, 2010-2026 (OOS 2018-2026), 31 trials | dead (costs 14%/yr from weekly rebuilds); signal real, t 6.5 |
 | C10 | C9's signal traded slowly: enter z <= -1.5, hold until z >= 0 or 6 months, monthly, no resizing (designed after C9's result) | research/11-cef-discount-slow-preregistration.md | W1-W3, 32 trials | dead (edge +2.4%/yr, t 1.93; most of it is in the first days) |
+| C11 | Small device makers drift up after FDA 510(k) clearances (little coverage, slow news) | research/12-fda-510k-preregistration.md | W1-W3, 33 trials | pre-registered, not run |
 
-Trial count on this research data: **32** with C9 and C10 (the founder's ~23 + this repo's), used in
+Trial count on this research data: **33** with C9-C11 (the founder's ~23 + this repo's), used in
 every deflated Sharpe since round 2.
 
 ## Template for the next one (docs/EDGE.md, 7 points)

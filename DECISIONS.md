@@ -273,3 +273,13 @@ One entry per decision, newest last. Each says what was decided, why, and what w
     needs Alpaca quotes, so working keys.
   - A NAV source the firm may use, for paper and live.
 - 32 trials are now counted.
+
+## D-023 (2026-12-15) Biotech idea: trial-registry diffing blocked, FDA 510(k) instead (C11)
+- A trial-delay backtest needs what each ClinicalTrials.gov record said on past dates.
+  - The official API serves only the current version.
+  - The site's internal history pages refuse automated access; we do not scrape.
+  - AACT (the official snapshot archive) needs an account, and has payment pages.
+  - The member chose not to sign up for now.
+- The member picked FDA 510(k) clearances instead: free, no account, history back decades. It is
+  pre-registered as C11 before any data, trial 33. aact.ctti-clinicaltrials.org was added to the
+  network allowlist (free), for later.
