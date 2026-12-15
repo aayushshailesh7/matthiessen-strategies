@@ -74,6 +74,14 @@ decision, held 60 days, IHI-hedged. Held minus matched universe -4.9%/yr, t -1.0
 -0.05. Dead. Diagnostic: +1.9% in the first week after the decision (t 2.5), no drift after:
 priced at the company's press release, before FDA posts it.
 
+## Trial 34: C12 federal contract awards (`scripts/contracts_test.py`)
+
+Original federal contract awards worth at least 10% of revenue, for small listed companies
+matched by exact name (USAspending, 2010-2026). Entered on the public date (DoD +90 days), held
+60 days, IWM-hedged. 42 eligible events. Held minus universe +4.0%/yr, t 0.61; in-sample t 2.66,
+out-of-sample negative; hedged Sharpe -0.24. Dead. DoD events alone: +8% at day 60, t 1.55,
+n 20 (noise, not tested further).
+
 ## Paper
 
 C2 + SPY (`config/paper-runs.toml`), first session 2026-12-14; blocked until Alpaca keys work.

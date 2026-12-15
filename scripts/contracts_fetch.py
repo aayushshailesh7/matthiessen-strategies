@@ -46,14 +46,19 @@ def recipients(out: Path) -> list[dict]:
     path = out / "recipients.json"
     if path.exists():
         return json.loads(path.read_text())
-    rows, page = [], 1
-    while True:
-        d = post("/recipient/", {"order": "desc", "sort": "amount", "limit": 100, "page": page, "award_type": "contracts"})
-        res = d["results"]
-        rows += [r for r in res if (r.get("amount") or 0) >= 1e6]
-        if not res or (res[-1].get("amount") or 0) < 1e6 or not d["page_metadata"]["hasNext"]:
-            break
-        page += 1
+    def page(k):
+        return post("/recipient/", {"order": "desc", "sort": "amount", "limit": 100, "page": k, "award_type": "contracts"})
+
+    rows, k, done = [], 1, False
+    with ThreadPoolExecutor(8) as ex:                 # pages are slow (~20 s); fetch 8 at a time
+        while not done:
+            for d in ex.map(page, range(k, k + 8)):
+                res = d["results"]
+                rows += [r for r in res if (r.get("amount") or 0) >= 1e6]
+                if not res or (res[-1].get("amount") or 0) < 1e6 or not d["page_metadata"]["hasNext"]:
+                    done = True
+            k += 8
+            print("recipient pages", k - 1, len(rows), flush=True)
     path.write_text(json.dumps(rows))
     return rows
 

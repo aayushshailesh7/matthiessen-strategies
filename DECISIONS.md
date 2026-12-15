@@ -288,3 +288,8 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   33 trials are now counted. Of the free-data ideas on the member's list, the trial-registry
   diffing (needs AACT or months of forward snapshots) and federal contract awards (USAspending)
   remain untested.
+- **C12 (federal contract awards, USAspending) result: dead.** 42 eligible events from 2010:
+  held minus universe +4.0%/yr, t 0.61, negative out of sample; hedged Sharpe -0.24; DSR 0.00 at
+  34 trials. Awards big enough to matter (10% of revenue) are rare for listed companies, and they
+  did not drift once public. api.usaspending.gov was added to the network allowlist (free). 34
+  trials are now counted.
