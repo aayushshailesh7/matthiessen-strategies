@@ -20,9 +20,10 @@ positive after realistic costs, out-of-sample untouched until the final test.
 | C7 | C2's micro-cap signal built like R0 (150 x $533, IWC hedge) | research/06-round2-preregistration.md (addendum) | B1/B2 vs R0, 28 trials | dead |
 | C8 | Turn of the month in SPY (days -1..+3), T-bills otherwise | research/08-turn-of-month-preregistration.md | 2006-2026 (after the published samples), 29 trials | dead |
 | T1 | R0 with 300 names x $267 (its cap is full on 75% of days) | research/09-pead-300-preregistration.md | improvement rule vs R0, 30 trials | no improvement |
+| C9 | Closed-end fund discounts that widen past their own 1-year norm revert: retail sells, big funds can't absorb it | research/10-cef-discount-preregistration.md | W1-W3, 2010-2026 (OOS 2018-2026), 31 trials | pre-registered, not run |
 
-Trial count on this research data: **30** (the founder's ~23 + this repo's), used in every
-deflated Sharpe since round 2.
+Trial count on this research data: **31** with C9 (the founder's ~23 + this repo's), used in
+every deflated Sharpe since round 2.
 
 ## Template for the next one (docs/EDGE.md, 7 points)
 
