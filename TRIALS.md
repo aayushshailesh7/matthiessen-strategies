@@ -60,6 +60,13 @@ is real. Hedged book after costs Sharpe -1.14: 34x turnover a year at ~42 bps = 
 costs. Dead. First run had a bug (costs not in returns), fixed before judging; see
 research/10-cef-discount-preregistration.md.
 
+## Trial 32: C10, C9's signal traded slowly (`scripts/cef_test.py --spec c10`)
+
+Monthly; enter z <= -1.5, exit at z >= 0 or 126 days; no resizing. Turnover 3.9x, costs 1.7%/yr,
+but holdings minus equal-weight CEFs only +2.4%/yr (t 1.93). Hedged Sharpe -0.25; long-only 0.41.
+Dead. The CEF edge is fast: catching it costs more than it pays at the framework's cost tiers.
+Next step, if any: measure real CEF spreads from quotes (new trial).
+
 ## Paper
 
 C2 + SPY (`config/paper-runs.toml`), first session 2026-12-14; blocked until Alpaca keys work.

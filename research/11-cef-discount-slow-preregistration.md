@@ -64,3 +64,35 @@ The same as C9: 2010-2026 full, 2010-2017 IS, 2018-2026 OOS, and 2014-2026 again
 ## 7. Trials counted
 
 32.
+
+## Result (run once, 2026-12-15): dead
+
+`scripts/cef_test.py --spec c10`; output in `reports/backtest/c10-cef-discount-slow.json`
+(stress test and checks in `c10-*.json`).
+
+| | 2010-2026 | 2010-2017 (IS) | 2018-2026 (OOS) | 2014-2026 |
+|---|---|---|---|---|
+| Holdings minus equal-weight CEFs, before costs | +2.4%/yr, t 1.93 | | +2.5%/yr | |
+| **Hedged book after costs, Sharpe** | **-0.25** | 0.15 | -0.50 | -0.41 |
+| Long-only book after costs: Sharpe, return | 0.41, 5.4%/yr (max DD 32%) | | | |
+
+- Turnover fell to 3.9 times capital a year, and costs to 1.7% a year (from C9's 14.3%).
+- But the edge fell from +9.1% to +2.4% a year.
+- The deflated Sharpe at 32 trials is 0.00.
+- W1 fails (t 1.93 < 2.0), as do W2 and W3. **Dead:** the hedged Sharpe is under 0.3.
+
+**What C9 and C10 together say:**
+- CEF discount reversion is real, but most of it happens within days of the discount blowing
+  out.
+- Trading fast enough to catch it costs more than it earns under the framework's cost tiers
+  (10/30/60 bps by dollar volume).
+- Holding long enough to keep costs low misses most of it.
+
+**Open question, and the only honest way back in:** the tiers were built for micro-cap stocks.
+CEF quotes are anchored by a published NAV, so their real spreads may be tighter than a stock
+with the same volume. Measuring actual CEF bid/ask spreads (Alpaca quotes, once the paper keys
+work) would settle it.
+- If real half-spreads are around 10 bps, C9's rules would cost about 3-4% a year against a 9%
+  edge.
+- That would be a new, pre-registered trial, with costs from measured quotes. C9 and C10 stay
+  dead on this data.
