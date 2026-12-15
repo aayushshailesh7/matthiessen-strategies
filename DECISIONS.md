@@ -248,3 +248,28 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   Run once. Sharpe 0.78 against R0's 0.82, drawdown 12.1% against 11.5%: fails the
   improvement rule. Out of sample it was better (0.90 against 0.82) and steadier since 2023,
   noted for the founder but not counted as a win. 30 trials counted.
+
+## D-022 (2026-12-15) The member's idea list: closed-end fund discounts (C9, C10), both dead
+- **Ruled out for now:**
+  - Options/OPRA, Level 2/3 order books and earnings-call audio need paid data (ask first).
+  - Crypto, DeFi, prediction markets and futures are outside "US stocks and ETFs".
+- **Data hosts:** ClinicalTrials.gov, openFDA, USAspending and PubMed were blocked by the
+  network policy. The member approved adding them (free) for the biotech ideas, which are not
+  started.
+- **Picked:** CEF discount reversion, because it fits the capacity thesis and its data is free:
+  NAVs from Yahoo's `X<ticker>X` symbols (unofficial, research only, as D-003), and the universe
+  from SEC N-CSR filers.
+- **C9** (`research/10-...`), pre-registered before any data:
+  - The signal is real: +9.1% a year over the average CEF before costs, t 6.47, out-of-sample
+    t 5.28. It survives clipped returns and delayed trading.
+  - But weekly rebuilding costs 14.3% a year, so the hedged Sharpe is -1.14. Dead.
+  - The first run had a bug: costs were not in returns. It was caught by the doubled-cost
+    stress test and fixed, with a regression test, before judging.
+- **C10** (`research/11-...`), pre-registered after C9 as trial 32: the same signal traded
+  slowly. Costs fell to 1.7% a year, but so did the edge, to 2.4% (t 1.93). Hedged Sharpe
+  -0.25. Dead.
+- **What would change the answer:**
+  - Measured CEF spreads. The framework's tiers may overstate them for NAV-anchored funds; this
+    needs Alpaca quotes, so working keys.
+  - A NAV source the firm may use, for paper and live.
+- 32 trials are now counted.
