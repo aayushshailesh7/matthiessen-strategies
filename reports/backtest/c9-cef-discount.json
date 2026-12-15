@@ -1,5 +1,7 @@
 {
-  "spec": "research/10-cef-discount-preregistration.md",
+  "spec": "c9",
+  "doc": "research/10-cef-discount-preregistration.md",
+  "trials": 31,
   "cost_multiplier": 1.0,
   "lag": 1,
   "clip": 0.0,
@@ -137,7 +139,7 @@
       }
     }
   },
-  "deflated_sharpe_31": 8.7499174572514e-11,
+  "deflated_sharpe": 8.7499174572514e-11,
   "by_year": {
     "2010": {
       "hedged": 0.0481,

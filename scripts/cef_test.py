@@ -1,7 +1,9 @@
-"""C9 closed-end fund discount reversion, exactly as pre-registered
-(research/10-cef-discount-preregistration.md). One run; nothing here is tuned.
+"""C9 and C10, closed-end fund discount reversion, exactly as pre-registered
+(research/10-cef-discount-preregistration.md, research/11-cef-discount-slow-preregistration.md).
+One run each; nothing here is tuned.
 
-    python scripts/cef_test.py --raw DIR/raw --candidates DIR/candidates.txt --out reports/backtest/c9-cef-discount.json
+    python scripts/cef_test.py --spec c9 --raw DIR/raw --candidates DIR/candidates.txt --out reports/backtest/c9-cef-discount.json
+    python scripts/cef_test.py --spec c10 ... --out reports/backtest/c10-cef-discount-slow.json
 
 Data cleaning (not strategy choices, written here so they can be checked):
 - Dates are New York trading dates; everything is aligned to SPY's calendar with no forward fill
@@ -30,10 +32,18 @@ from mtc.research.stats import deflated_sharpe
 
 NY = ZoneInfo("America/New_York")
 ETFS = ["SPY", "EFA", "IEF", "HYG", "MUB"]
-TRIALS = 31
 R0_SHARPE_2014_2026 = 0.82
 START = "2010-01-01"
-N_LONG, Z_MAX, CAPITAL = 20, -1.0, 20_000.0
+N_LONG, CAPITAL = 20, 20_000.0
+SPECS = {
+    # C9: rebuild the whole book every 5 days from the 20 lowest z <= -1
+    "c9": {"doc": "research/10-cef-discount-preregistration.md", "trials": 31, "rebal": 5, "z_entry": -1.0,
+           "z_exit": None, "max_hold": None, "resize": True},
+    # C10: every 21 days; sell at z >= 0, after 126 days or if ineligible; fill free slots from z <= -1.5;
+    # holdings are not resized
+    "c10": {"doc": "research/11-cef-discount-slow-preregistration.md", "trials": 32, "rebal": 21, "z_entry": -1.5,
+            "z_exit": 0.0, "max_hold": 126, "resize": False},
+}
 PERIODS = {"2010-2026 (full)": ("2010-01-01", "2026-12-31"), "2010-2017 (in-sample)": ("2010-01-01", "2017-12-31"),
            "2018-2026 (out-of-sample)": ("2018-01-01", "2026-12-31"), "2014-2026 (R0 window)": ("2014-01-01", "2026-12-31")}
 
@@ -98,12 +108,14 @@ def main(argv=None):
     p.add_argument("--raw", required=True, type=Path)
     p.add_argument("--candidates", required=True, type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--spec", choices=sorted(SPECS), default="c9")
     p.add_argument("--cost-mult", type=float, default=1.0)
     # data-integrity diagnostics only (not judged): trade `lag` closes after the signal (1 = pre-registered),
     # and clip each fund's daily return (0 = off, pre-registered)
     p.add_argument("--lag", type=int, default=1)
     p.add_argument("--clip", type=float, default=0.0)
     a = p.parse_args(argv)
+    spec = SPECS[a.spec]
 
     spy = load(a.raw, "SPY")
     days = sorted(spy["rows"])
@@ -235,7 +247,7 @@ def main(argv=None):
         return {e: max(0.0, float(bk)) for e, bk in zip(ETFS, b)}
 
     start = next(i for i, d in enumerate(days) if d >= START)
-    rebal = list(range(start, T - 1, 5))
+    rebal = list(range(start, T - 1, spec["rebal"]))
     rebal_set = set(rebal)
 
     # ---- the tradable book ----
@@ -247,6 +259,7 @@ def main(argv=None):
     long_only, ew_univ, basket, dec_spread = [], [], [], []
     held_counts, hedge_hist = [], []
     cur_sel, cur_elig, cur_dec = None, None, None
+    held_since: dict[int, int] = {}          # fund -> day index it was bought
     for t in range(start, T):
         if t > start:
             pnl = pos @ RET[:, t] + (equity - pos.sum()) * rf[t] - sum(hedge[e] * ETF_RET[e][t] for e in ETFS)
@@ -271,10 +284,15 @@ def main(argv=None):
             else:
                 ew_univ.append(0.0); basket.append(0.0); dec_spread.append(0.0)
         if pending is not None and t >= pending_at:   # trade at this close
-            sel, betas, mdv_sig, diag = pending
+            sel, keep, new, betas, mdv_sig, diag = pending
             cur_sel, cur_elig, cur_dec = diag        # diagnostics switch on the same close the book trades
             target = np.zeros(N)
-            target[sel] = equity / N_LONG
+            if spec["resize"]:
+                target[sel] = equity / N_LONG
+            else:                                # held funds keep their dollars; new ones get 1/20 of equity
+                target[keep] = pos[keep]
+                target[new] = equity / N_LONG
+            held_since = {**{int(i): held_since.get(int(i), t) for i in keep}, **{int(i): t for i in new}}
             mdv_now = med_dv(t)
             spread = np.where(target > 0, half_spread(np.nan_to_num(mdv_sig)), half_spread(np.nan_to_num(mdv_now)))
             trade = np.abs(target - pos)
@@ -295,8 +313,15 @@ def main(argv=None):
             pending = None
         if t in rebal_set:
             z, elig, mdv = signal(t)
-            order = [i for i in np.argsort(np.where(elig, z, np.inf)) if elig[i] and z[i] <= Z_MAX][:N_LONG]
-            sel = np.array(order, int)
+            if spec["resize"]:
+                keep = np.array([], int)
+            else:
+                keep = np.array([i for i in held_since
+                                 if elig[i] and z[i] < spec["z_exit"] and t - held_since[i] < spec["max_hold"]], int)
+            order = [i for i in np.argsort(np.where(elig, z, np.inf))
+                     if elig[i] and z[i] <= spec["z_entry"] and (spec["resize"] or i not in held_since)][:N_LONG - len(keep)]
+            new = np.array(order, int)
+            sel = np.concatenate([keep, new]).astype(int)
             betas = hedge_betas(sel, t) if len(sel) else {e: 0.0 for e in ETFS}
             sel_mask = np.zeros(N, bool); sel_mask[sel] = True
             ez = np.where(elig)[0]
@@ -304,14 +329,14 @@ def main(argv=None):
             srt = ez[np.argsort(z[ez])]
             bot = np.zeros(N, bool); bot[srt[:k]] = True
             top = np.zeros(N, bool); top[srt[-k:]] = True
-            pending = (sel, betas, mdv, (sel_mask, elig.copy(), (bot, top)))
+            pending = (sel, keep, new, betas, mdv, (sel_mask, elig.copy(), (bot, top)))
             pending_at = t + a.lag
 
     book, rfs, long_only = np.array(book), np.array(rfs), np.array(long_only)
     spread = np.array(basket) - np.array(ew_univ)
     dec_spread = np.array(dec_spread)
     bd = np.array(book_days)
-    res = {"spec": "research/10-cef-discount-preregistration.md", "cost_multiplier": a.cost_mult,
+    res = {"spec": a.spec, "doc": spec["doc"], "trials": spec["trials"], "cost_multiplier": a.cost_mult,
            "lag": a.lag, "clip": a.clip,
            "universe": {"candidates": len(tickers), "funds_with_price_and_nav": N, "skipped": skipped},
            "avg_funds_held": float(np.mean(held_counts)), "rebalances": len(held_counts),
@@ -329,7 +354,7 @@ def main(argv=None):
             "decile_spread": {"ann_mean": float(dec_spread[m].mean() * 252) if m.any() else 0.0, "nw_t": nw_t(dec_spread[m])},
         }
     full = (bd >= "2010-01-01")
-    res["deflated_sharpe_31"] = float(deflated_sharpe(list(book[full] - rfs[full]), TRIALS))
+    res["deflated_sharpe"] = float(deflated_sharpe(list(book[full] - rfs[full]), spec["trials"]))
     res["by_year"] = {}
     for y in sorted({d[:4] for d in book_days}):
         m = np.array([d[:4] == y for d in book_days])
@@ -340,7 +365,7 @@ def main(argv=None):
     w1 = P["2010-2026 (full)"]["basket_minus_universe"]["nw_t"] >= 2.0 and P["2018-2026 (out-of-sample)"]["basket_minus_universe"]["ann_mean"] > 0
     w2 = (P["2014-2026 (R0 window)"]["hedged_book"].get("sharpe_excess", 0.0) >= R0_SHARPE_2014_2026
           and P["2018-2026 (out-of-sample)"]["hedged_book"].get("sharpe_excess", 0.0) >= 0.5)
-    w3 = res["deflated_sharpe_31"] >= 0.95
+    w3 = res["deflated_sharpe"] >= 0.95
     dead = P["2010-2026 (full)"]["basket_minus_universe"]["nw_t"] < 1.5 or P["2010-2026 (full)"]["hedged_book"].get("sharpe_excess", 0.0) < 0.3
     res["verdict"] = {"W1_signal_real": w1, "W2_tradable_book": w2, "W3_deflated_sharpe": w3,
                       "pass": w1 and w2 and w3, "dead": dead}

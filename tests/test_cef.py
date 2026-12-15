@@ -107,6 +107,13 @@ class CEFTest(unittest.TestCase):
                 cef_test.main(["--raw", str(raw), "--candidates", str(Path(tmp) / "c.txt"), "--out", str(out)] + extra)
             return json.loads(out.read_text())
 
+    def test_c10_trades_less_and_still_finds_the_effect(self):
+        c9 = self._run_with(["--spec", "c9"])
+        c10 = self._run_with(["--spec", "c10"])
+        self.assertEqual(c10["trials"], 32)
+        self.assertLess(c10["annual_turnover_x_equity"], c9["annual_turnover_x_equity"] / 3)
+        self.assertGreater(c10["periods"]["2010-2026 (full)"]["basket_minus_universe"]["nw_t"], 2)
+
     def test_no_effect_finds_nothing_much(self):
         r = self.run_main(planted=False)
         self.assertLess(r["periods"]["2010-2026 (full)"]["basket_minus_universe"]["nw_t"], 2.5)
