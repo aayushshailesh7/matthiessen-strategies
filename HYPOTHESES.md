@@ -24,6 +24,7 @@ positive after realistic costs, out-of-sample untouched until the final test.
 | C10 | C9's signal traded slowly: enter z <= -1.5, hold until z >= 0 or 6 months, monthly, no resizing (designed after C9's result) | research/11-cef-discount-slow-preregistration.md | W1-W3, 32 trials | dead (edge +2.4%/yr, t 1.93; most of it is in the first days) |
 | C11 | Small device makers drift up after FDA 510(k) clearances (little coverage, slow news) | research/12-fda-510k-preregistration.md | W1-W3, 33 trials | dead (~2% move in the first week, then no drift) |
 | C12 | Small companies drift up after federal contract awards worth >= 10% of revenue (USAspending, little coverage) | research/13-federal-contracts-preregistration.md | W1-W3, 34 trials | **dead**: held minus universe +4.0%/yr, t 0.61 (OOS negative); hedged Sharpe -0.24; DSR 0.00; 42 events |
+| C13 | Small companies drift up after good news (trial success, FDA approval, licensing, guidance raise) that a local model reads from masked 8-K EX-99.1 press releases; XBRL carries none of it | research/14-llm-8k-events-preregistration.md | W1-W3 on the window after the model's training cutoff only, 35 trials; gates G0 (labels) and G1 (enough data) first | pre-registered |
 
 Trial count on this research data: **34** with C9-C12 (the founder's ~23 + this repo's), used in
 every deflated Sharpe since round 2.

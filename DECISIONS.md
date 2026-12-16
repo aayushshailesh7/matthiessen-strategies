@@ -293,3 +293,21 @@ One entry per decision, newest last. Each says what was decided, why, and what w
   34 trials. Awards big enough to matter (10% of revenue) are rare for listed companies, and they
   did not drift once public. api.usaspending.gov was added to the network allowlist (free). 34
   trials are now counted.
+
+## D-024 (2026-12-16) Local-AI article reviewed; C13 pre-registered (LLM-read 8-K press releases)
+- The member shared an article on local AI for quant firms. What applies here:
+  - Its "alpha factory" (agents generating thousands of strategies) works against the trial
+    count. This repo's binding limits are costs and data, not ideas.
+  - Its speed claims don't fit Mac minis or daily bars.
+  - Its one useful point matches research/05: models are cheap readers of text that structured
+    feeds lack.
+- The member chose to test that point once, as **C13** (`research/14-...`, trial 35), using the
+  existing classifier unchanged.
+- **Gates before any return is seen:**
+  - G0: the labels must agree with a hand-labelled sample.
+  - G1: there must be at least 12 months and 100 events after the model's training cutoff.
+  - If either fails, nothing is counted.
+- The model and window are fixed in the file's addendum before classification. A pass is not
+  expected, and the file says what is learned anyway.
+- Also noted, not started: using the models to link old names, tickers and CIKs is the cheapest
+  step toward survivorship-free data (MEMO failure mode 1), and it adds no trial.
