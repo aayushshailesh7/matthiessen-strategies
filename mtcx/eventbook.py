@@ -1,4 +1,4 @@
-"""The event-driven research book shared by C11 and C12 (research/12 and research/13).
+"""The event-driven research book shared by C11, C12 and C13 (research/12, 13 and 14).
 
 Buy $1,000 of a stock at the close of an event's entry day, hold it a fixed number of trading
 days, hedge the long dollars with one ETF, and judge the result against the pre-registered
@@ -36,11 +36,14 @@ def half_spread(dv: float, mult: float) -> float:
 
 
 class Market:
-    """Prices of `tickers` and the hedge ETF on SPY's calendar, with eligibility filters."""
+    """Prices of `tickers` and the hedge ETF on SPY's calendar, with eligibility filters.
 
-    def __init__(self, raw: Path, tickers, hedge_symbol: str):
+    `since` (ISO date) drops calendar days before it, so a short test over thousands of tickers
+    fits in memory. None keeps SPY's whole history (C11, C12)."""
+
+    def __init__(self, raw: Path, tickers, hedge_symbol: str, since: str | None = None):
         spy = load(raw, "SPY")
-        self.days = sorted(spy["rows"])
+        self.days = sorted(d for d in spy["rows"] if since is None or d >= since)
         T = self.T = len(self.days)
         ix = {d: i for i, d in enumerate(self.days)}
         self.day_arr = day_arr = np.array(self.days)
@@ -94,15 +97,58 @@ class Market:
         return i if i < self.T else None
 
 
+def verdict_c11_c12(res: dict) -> dict:
+    """W1-W3 and the dead rule of research/12 and research/13 (periods in PERIODS)."""
+    P = res["periods"]
+    w1 = P["2010-2026 (full)"]["held_minus_universe"]["nw_t"] >= 2.0 and P["2018-2026 (out-of-sample)"]["held_minus_universe"]["ann_mean"] > 0
+    w2 = (P["2014-2026 (R0 window)"]["hedged_book"].get("sharpe_excess", 0.0) >= R0_SHARPE_2014_2026
+          and P["2018-2026 (out-of-sample)"]["hedged_book"].get("sharpe_excess", 0.0) >= 0.5)
+    w3 = res["deflated_sharpe"] >= 0.95
+    dead = P["2010-2026 (full)"]["held_minus_universe"]["nw_t"] < 1.5 or P["2010-2026 (full)"]["hedged_book"].get("sharpe_excess", 0.0) < 0.3
+    return {"W1_signal_real": w1, "W2_tradable_book": w2, "W3_deflated_sharpe": w3,
+            "pass": w1 and w2 and w3, "dead": dead}
+
+
+def car_table(mk: Market, events: list[dict], event_ok, car_days, groups: dict, start: str = START) -> dict:
+    """Return minus the eligible universe, added up from the first day in car_days (day 0 = e["day0"])
+    to each day in car_days: {group: {day: {mean, n, t}}}. Diagnostic only, never judged."""
+    days, T, RET, ELIG = mk.days, mk.T, mk.RET, mk.ELIG
+    cars = {g: {k: [] for k in car_days} for g in groups}
+    for e in events:
+        if days[e["entry"]] < start or not event_ok(e):
+            continue
+        i, d0 = mk.col[e["ticker"]], e["day0"]
+        cum, cum_by = 0.0, {}
+        for k in range(min(car_days), max(car_days) + 1):
+            t = d0 + k
+            if t <= 0 or t >= T:
+                break
+            uni = ELIG[:, t - 1]
+            cum += RET[i, t] - (RET[uni, t].mean() if uni.any() else 0.0)
+            cum_by[k] = cum
+        for g, f in groups.items():
+            if f(e):
+                for k in car_days:
+                    if k in cum_by:
+                        cars[g][k].append(cum_by[k])
+    return {g: {str(k): {"mean": float(np.mean(v)), "n": len(v),
+                         "t": float(np.mean(v) / (np.std(v) / np.sqrt(len(v)))) if len(v) > 2 and np.std(v) > 0 else 0.0}
+                for k, v in car.items() if v}
+            for g, car in cars.items()}
+
+
 def run(mk: Market, events: list[dict], event_ok, *, trials: int, spec: str, cost_mult: float = 1.0,
-        car_days=(-5, -1, 0, 5, 10, 21, 30, 42, 60, 90), car_groups=None) -> dict:
+        car_days=(-5, -1, 0, 5, 10, 21, 30, 42, 60, 90), car_groups=None,
+        start: str = START, periods: dict | None = None, judge=verdict_c11_c12) -> dict:
     """events: dicts with ticker, entry (index), day0 (index); taken in list order on the same entry day.
-    event_ok(e) -> bool is the pre-registered event filter (eligibility at entry included by the caller)."""
+    event_ok(e) -> bool is the pre-registered event filter (eligibility at entry included by the caller).
+    start, periods and judge default to C11/C12's; C13 passes its own clean window and rules."""
+    periods = PERIODS if periods is None else periods
     days, T, N, RET, MDV, ELIG, rf = mk.days, mk.T, mk.N, mk.RET, mk.MDV, mk.ELIG, mk.rf
     by_entry: dict[int, list[dict]] = {}
     for e in events:
         by_entry.setdefault(e["entry"], []).append(e)
-    start = mk.first_on_or_after(START)
+    start_i = mk.first_on_or_after(start)
     equity, hedge = CAPITAL, 0.0
     pos = np.zeros(N)
     held: dict[int, int] = {}                 # column -> entry index
@@ -110,8 +156,8 @@ def run(mk: Market, events: list[dict], event_ok, *, trials: int, spec: str, cos
     costs_paid = turnover = 0.0
     taken = skipped_full = 0
     n_held = []
-    for t in range(start, T):
-        if t > start:
+    for t in range(start_i, T):
+        if t > start_i:
             pnl = pos @ RET[:, t] + (equity - pos.sum()) * rf[t] - hedge * mk.hedge_ret[t]
             lo = pos @ RET[:, t] + (equity - pos.sum()) * rf[t]
             pos = pos * (1 + RET[:, t])
@@ -164,45 +210,22 @@ def run(mk: Market, events: list[dict], event_ok, *, trials: int, spec: str, cos
 
     # event-window diagnostic: return minus the universe, added up from the first day in car_days
     # (day 0 = the first trading day on or after the event date) to each day in car_days
-    groups = car_groups or {"all": lambda e: True}
-    cars = {g: {k: [] for k in car_days} for g in groups}
-    for e in events:
-        if days[e["entry"]] < START or not event_ok(e):
-            continue
-        i, d0 = mk.col[e["ticker"]], e["day0"]
-        cum, cum_by = 0.0, {}
-        for k in range(min(car_days), max(car_days) + 1):
-            t = d0 + k
-            if t <= 0 or t >= T:
-                break
-            uni = ELIG[:, t - 1]
-            cum += RET[i, t] - (RET[uni, t].mean() if uni.any() else 0.0)
-            cum_by[k] = cum
-        for g, f in groups.items():
-            if f(e):
-                for k in car_days:
-                    if k in cum_by:
-                        cars[g][k].append(cum_by[k])
-
-    def summarize(car):
-        return {str(k): {"mean": float(np.mean(v)), "n": len(v),
-                         "t": float(np.mean(v) / (np.std(v) / np.sqrt(len(v)))) if len(v) > 2 and np.std(v) > 0 else 0.0}
-                for k, v in car.items() if v}
+    cars = car_table(mk, events, event_ok, car_days, car_groups or {"all": lambda e: True}, start)
 
     book, long_only, rfs, spread = map(np.array, (book, long_only, rfs, spread))
     bd = np.array(bdays)
     years = len(book) / 252
     res = {"spec": spec, "trials": trials, "cost_multiplier": cost_mult, "tickers_with_prices": N,
-           "events": len(events), "events_eligible_2010_on": sum(1 for e in events if days[e["entry"]] >= START and event_ok(e)),
+           "events": len(events), "events_eligible_2010_on": sum(1 for e in events if days[e["entry"]] >= start and event_ok(e)),
            "positions_taken": taken, "skipped_book_full": skipped_full,
            "avg_positions_held": float(np.mean(n_held)) if n_held else 0.0,
            "costs_paid_pct_equity_per_year": costs_paid / years, "annual_turnover_x_equity": turnover / years,
            "periods": {}}
     if car_groups is None:
-        res["car_minus_universe_from_decision_day"] = summarize(cars["all"])
+        res["car_minus_universe_from_decision_day"] = cars["all"]
     else:
-        res["car_minus_universe_by_group"] = {g: summarize(c) for g, c in cars.items()}
-    for name, (lo_d, hi_d) in PERIODS.items():
+        res["car_minus_universe_by_group"] = cars
+    for name, (lo_d, hi_d) in periods.items():
         m = (bd >= lo_d) & (bd <= hi_d)
         res["periods"][name] = {"hedged_book": perf(book[m], rfs[m]), "long_only_unhedged": perf(long_only[m], rfs[m]),
                                 "held_minus_universe": {"ann_mean": float(spread[m].mean() * 252) if m.any() else 0.0,
@@ -214,12 +237,5 @@ def run(mk: Market, events: list[dict], event_ok, *, trials: int, spec: str, cos
         res["by_year"][y] = {"hedged": round(float(np.prod(1 + book[m]) - 1), 4),
                              "long_only": round(float(np.prod(1 + long_only[m]) - 1), 4),
                              "held_minus_universe": round(float(spread[m].sum()), 4)}
-    P = res["periods"]
-    w1 = P["2010-2026 (full)"]["held_minus_universe"]["nw_t"] >= 2.0 and P["2018-2026 (out-of-sample)"]["held_minus_universe"]["ann_mean"] > 0
-    w2 = (P["2014-2026 (R0 window)"]["hedged_book"].get("sharpe_excess", 0.0) >= R0_SHARPE_2014_2026
-          and P["2018-2026 (out-of-sample)"]["hedged_book"].get("sharpe_excess", 0.0) >= 0.5)
-    w3 = res["deflated_sharpe"] >= 0.95
-    dead = P["2010-2026 (full)"]["held_minus_universe"]["nw_t"] < 1.5 or P["2010-2026 (full)"]["hedged_book"].get("sharpe_excess", 0.0) < 0.3
-    res["verdict"] = {"W1_signal_real": w1, "W2_tradable_book": w2, "W3_deflated_sharpe": w3,
-                      "pass": w1 and w2 and w3, "dead": dead}
+    res["verdict"] = judge(res)
     return res

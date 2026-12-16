@@ -114,8 +114,8 @@ would clear W1. A "dead" verdict therefore says "no large effect", not "no effec
     with a new G0 sample. No returns have been seen, so this is not a trial.
 - **G1, enough data:**
   - The clean window must hold at least 12 months of entry dates.
-  - It must hold at least 100 eligible traded-label events. Eligibility uses only data up to
-    the day before entry.
+  - It must hold at least 100 eligible traded-label events. Eligibility is section 4's rule at
+    the entry close (as C11 and C12), and counting it computes no return.
   - If either fails, no return is computed and nothing is counted. Classification goes on
     forward, and the test is run once the window is long enough.
 
@@ -162,8 +162,32 @@ counted.
 
 This container cannot reach the cluster (`research-1:4000`). The member runs classification on
 a Mac mini with `MTC_LLM_URL` set. The fetch and test scripts are written and checked here on
-synthetic data first, as for C11 and C12.
+synthetic data first, as for C11 and C12 (`tests/test_llm8k.py`).
 
 - **Load:** roughly 2-3 years of EX-99.1 from eligible small companies, after the pre-filter.
 - **Estimate:** a few tens of thousands of documents. At 1-3 s each, that is one to two days
   on one mini.
+
+**Run order** (data stays outside git; `D` is the data folder):
+
+1. `python scripts/llm8k_classify.py probe`: the model that answers for `default`.
+2. Fill in section 8 from the probe and the model's documentation, and
+   `python scripts/llm8k_classify.py windows --cutoff C` for the window. Commit and push.
+3. `python scripts/llm8k_fetch.py --companies D/tickers_exchange.json --out D/llm8k --start S`,
+   with S = the contaminated year's start from step 2.
+4. `python scripts/llm8k_gates.py g0-sample --docs D/llm8k/docs.jsonl --cutoff C --out D/llm8k/g0-sheet.csv`.
+   The member fills in `member_label` before looking at any model label.
+5. `python scripts/llm8k_classify.py run --docs D/llm8k/docs.jsonl --cutoff C --model-name NAME --out D/llm8k/labels.jsonl`.
+   Re-run until nothing fails.
+6. `python scripts/llm8k_gates.py g0-score --sheet D/llm8k/g0-sheet.csv --labels D/llm8k/labels.jsonl --out D/llm8k/g0.json`.
+7. `python scripts/llm8k_test.py --docs ... --labels ... --raw D/llm8k/raw --cutoff C --g0 D/llm8k/g0.json --out reports/backtest/c13-llm-8k.json`,
+   then the same with `--cost-mult 2 --out reports/backtest/c13-llm-8k-cost2x.json`. The script
+   refuses without a passed G0, and stops at G1 before computing any return.
+
+**Clarified before any data (2026-12-16, with the scripts):**
+- G1's eligibility sentence now matches section 4: eligibility is checked at the entry close.
+  The earlier wording ("up to the day before entry") contradicted section 4.
+- Implementation details, none of which use prices or labels:
+  - Masking also covers each name without its legal suffix or state tag ("ACME BIO" for
+    "ACME BIO INC /DE/").
+  - A company with several share classes uses SEC's first listed ticker.
